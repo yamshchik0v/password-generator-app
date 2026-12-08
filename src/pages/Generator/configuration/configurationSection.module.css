@@ -1,0 +1,59 @@
+.container {
+  width: 100%;
+  margin: 1rem 0;
+  padding: .3rem;
+}
+
+.configurationContainer {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 1rem;
+  font-size: .6rem; 
+}
+.configurationContainer span {
+ text-align: left;
+ white-space: nowrap;
+}
+
+.sliderBox {
+  margin: 1rem 0;
+  width: 100%;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+}
+.slider {
+  max-width: 200px;
+}
+.textFieldSlider {
+  width: 60px;
+  text-align: center;
+}
+.textFieldSlider input {
+  text-align: center;
+  padding: 8px;
+}
+.textFieldSlider input::-webkit-outer-spin-button,
+.textFieldSlider input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.textFieldSlider input[type='number'] {
+  -moz-appearance: textfield;
+}
+.fastInteraction {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+@media screen and (max-width: 500px) {
+  .configurationContainer {
+    gap: 1rem;
+    width: 200px;
+  }
+}

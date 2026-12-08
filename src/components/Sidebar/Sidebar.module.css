@@ -1,0 +1,10 @@
+.aside {
+  position: fixed;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 5;
+  border-radius: 50% !important;
+}
+.copyButton {
+  padding: 0.5rem;
+}

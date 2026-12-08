@@ -2,7 +2,19 @@ import { Slider } from '@mui/material'
 
 interface ISliderComponentProps {
   passwordLength: number
-  sliderChangeHandler: (_e: Event, value: number | number[], _activeThumb: number) => void
+  handleSliderChange: (_e: Event, value: number | number[], _activeThumb: number) => void
+  className?: string
+}
+interface ISliderLength {
+  min: number,
+  max: number,
+  average: number
+}
+
+export const sliderLength: ISliderLength = {
+  min: 8,
+  max: 36,
+  get average () { return Math.round((this.max + this.min)/2) },
 }
 
 interface mark {
@@ -11,15 +23,15 @@ interface mark {
 }
 const marks: mark[] = [
   {
-    value: 8,
+    value: sliderLength.min,
     label: '',
   },
   {
-    value: 16,
+    value: sliderLength.average,
     label: '',
   },
   {
-    value: 24,
+    value: sliderLength.max,
     label: '',
   },
 ]
@@ -28,21 +40,20 @@ function valuetext(value: number): string {
   return `${value}`
 }
 
-const SliderComponent = ({ passwordLength, sliderChangeHandler }: ISliderComponentProps) => {
+const SliderComponent = ({ passwordLength, handleSliderChange, className }: ISliderComponentProps) => {
   return (
     <Slider
-      sx={{ width: '100%' }}
-      min={marks[0].value}
-      max={marks[marks.length - 1].value}
-      defaultValue={16}
+      min={sliderLength.min}
+      max={sliderLength.max}
+      defaultValue={sliderLength.average}
       aria-label="Password length"
       getAriaValueText={valuetext}
       marks={marks}
-      color="info"
       valueLabelDisplay="auto"
       value={passwordLength}
       name="passwordLength"
-      onChange={sliderChangeHandler}
+      onChange={handleSliderChange}
+      className={className}
     />
   )
 }

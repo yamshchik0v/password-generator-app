@@ -1,17 +1,17 @@
 import { INotificationComponent } from './types'
-import IconButtonComponent from '../iconButtonWithNotification/IconButtonComponent'
 import Close from '@mui/icons-material/Close'
+import { IconButton } from '@mui/material'
 import Snackbar from '@mui/material/Snackbar'
 
-const NotificationComponent = ({ setNotification, message, isError, ...rest }: INotificationComponent) => {
+export const NotificationComponent = ({ setNotification, message, isError, ...rest }: INotificationComponent) => {
   const handleClose = () => {
     setNotification(false)
   }
 
   const action = (
-    <IconButtonComponent size='small' aria-label='Close' onClick={handleClose} color='inherit'>
+    <IconButton size='small' aria-label='Close' onClick={handleClose} color='inherit'>
       <Close fontSize='small' />
-    </IconButtonComponent>
+    </IconButton>
   )
 
   return (
@@ -26,5 +26,13 @@ const NotificationComponent = ({ setNotification, message, isError, ...rest }: I
     </Snackbar>
   )
 }
-
-export default NotificationComponent
+export const showNotification = ({ setNotification, message, isError, ...rest }: INotificationComponent) => {
+  return (
+    <NotificationComponent
+      isError
+      message={message}
+      setNotification={setNotification}
+      {...rest}
+    />
+  )
+}

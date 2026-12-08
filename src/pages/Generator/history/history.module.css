@@ -1,0 +1,127 @@
+.title {
+  text-align: left;
+  font-weight: 400;
+  margin: 1rem 0 0.5rem;
+}
+.list {
+  display: flex;
+  align-items: start;
+  flex-shrink: 1;
+  gap: .5rem;
+  list-style: none;
+  flex-flow: row wrap;
+  padding: 0;
+  margin: 0;
+}
+.item {
+  width: calc(33.33% - .34em);
+  flex: 0 0 auto;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  text-align: center;
+  margin: 0;
+  transition: background-color .2s linear, color .2s linear;
+  min-width: 0;
+  overflow: hidden;
+}
+.item p {
+  font-family: 'Courier New', monospace;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item:hover {
+  background-color: #bebebe;
+  color: #ffffff;
+  transition: background-color .1s linear, color .2s linear;
+
+} 
+.item svg:hover {
+  color: #1876D1;
+}
+
+.iconContainer {
+  height: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+}
+.iconContainer svg {
+  width: 1rem;
+  padding: 0.1rem;
+  transition: 0.2s background-color linear;
+}
+.iconContainer button{
+  transition: background-color .2s linear;
+  border-radius: 2px !important;
+  padding: .2rem !important;
+}
+.iconContainer button:hover {
+  background-color: #e1e1e1;
+}
+.iconContainer button:active {
+  background-color: #e1e1e1;
+}
+.star {
+  color: #ffc414;
+}
+.lengthElem {
+  font-size: .7em;
+  font-weight: bold;
+  margin: 0 .6em;
+}
+.historyFilter {
+  margin: .8em 0;
+  padding: .5em .6em;
+  display: flex;
+  align-items: start;
+  gap: .6em;
+}
+.historyBar {
+  width: 100%;
+}
+.nothing {
+  margin: 3em 0;
+  font-size: 1.5em;
+}
+.activeFilter {
+  color: #1876D1;
+}
+.lengthSelect {
+  display: flex;
+  gap: .5em;
+  padding: 0 .3em;
+}
+
+.lengthInput input::-webkit-outer-spin-button,
+.lengthInput input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.lengthInput input[type='number'] {
+  -moz-appearance: textfield;
+  max-width: 2.5em;
+  text-align: center !important; 
+  padding: 0 .4em;
+  min-height: 100%;
+}
+
+ @media screen and (max-width: 1024px) {
+  .item {
+    width: calc(50% - .25em);
+  }
+}
+ @media screen and (max-width: 768px) {
+  .item {
+    width: 100%;
+  }
+}

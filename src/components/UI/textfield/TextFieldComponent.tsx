@@ -1,80 +1,40 @@
-import React, { useState } from 'react'
-import copyToClipboard from '../../../helpers/copyToClipboard/copyToClipboard'
-
+import React, {RefObject, useState} from 'react'
 import OutlinedInput from '@mui/material/OutlinedInput'
-import NotificationComponent from '../notifications/NotificationComponent'
-import IconButtonComponent from '../iconButtonWithNotification/IconButtonComponent'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import {INotificationComponent} from '../notifications/types'
+import copyToClipboard from '../../../utils/copyToClipboard'
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { IconButton, Snackbar } from '@mui/material';
 
 interface ITextFieldComponentProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
   value: string
+  inputRef: RefObject<HTMLInputElement>
+  className: string
 }
 
 
-const TextFieldComponent = ({ onChange, value }: ITextFieldComponentProps) => {
-  const [message, setMessage] = useState<string>('Copied to clipboard!')
-  const [isNotificationOpen, setIsNotificationOpen] = useState<boolean>(false)
-  const [isErrorNotification, setIsErrorNotification] = useState<boolean>(false)
-  const onNotification = (isOpen: boolean) => {
-    setIsNotificationOpen(isOpen)
+const TextFieldComponent = ({ onChange, value, inputRef, className }: ITextFieldComponentProps) => {
+  const [isOpen, setIsOpen] = useState<boolean>(false)
+  function handleClick(value: string) {
+    copyToClipboard(value)
+    setIsOpen(true)
   }
-  function showNotification({ setNotification, message, isError, ...rest }: INotificationComponent) {
-    return (<NotificationComponent isError={isErrorNotification} message={message} setNotification={onNotification} {...rest}/>)
-
-  }
-
-  const handleClick = async () => {
-    // if (!value) {
-    //   setIsErrorNotification(true)
-    //   setMessage('Copying failed: Nothing to copy!')
-    //   onNotification(true)
-    //   return
-    // }
-    // try {
-    //   await copyToClipboard(value)
-    //   setIsErrorNotification(false)
-    //   setMessage('Copied to clipboard!')
-    //   onNotification(true)
-    // } catch (error) {
-    //   setIsErrorNotification(true)
-    //   setMessage(error instanceof Error ? error.message : 'Copying failed!')
-    //   onNotification(true)
-    // }
-  }
-
   return (
     <>
       <OutlinedInput
         id='passwordField'
         value={value}
         onChange={onChange}
-        sx={{
-          '& fieldset': { border: 'none' },
-          textAlign: 'center',
-          '& input': {
-            textAlign: 'center',
-            padding: '5px 7px',
-          },
-          flexGrow: 2,
-          width: '100%',
-        }}
-        endAdornment={
-          <IconButtonComponent
-            onClick={handleClick}
-            children={<ContentCopyIcon color={isNotificationOpen ? 'info' : 'action'} />}
-          />
-        }
+        className={className}
+        endAdornment={<IconButton disableTouchRipple onClick={() => handleClick(value)}><ContentCopyIcon/></IconButton>}
+        inputRef={inputRef}
+        color='primary'
       />
-      {showNotification({
-        open: isNotificationOpen,
-        autoHideDuration: 3000,
-        message: message,
-        setNotification: onNotification,
-        isError: isErrorNotification,
-      })}
-    </>
+      <Snackbar
+      open={isOpen}
+      autoHideDuration={4000}
+      onClose={() => setIsOpen(false)}
+      message="Password copied!"
+    /></>
   )
 }
 
