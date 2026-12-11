@@ -6,6 +6,10 @@ export const selectIsAllSymbolsDisabled = (state: RootState): boolean => {
     const {lowerLetters, upperLetters, digits, specialCharacters} = state.configuration
     return !(lowerLetters || upperLetters || digits || specialCharacters)
 }
+export const selectIsAnySymbolDisabled = (state: RootState): boolean => {
+    const {lowerLetters, upperLetters, digits, specialCharacters} = state.configuration
+    return !(lowerLetters && upperLetters && digits && specialCharacters)
+}
 
 export const selectEnabledSymbolTypes = (state: RootState): string[] => {
     const { lowerLetters, upperLetters, digits, specialCharacters } = state.configuration

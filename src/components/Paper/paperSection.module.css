@@ -1,0 +1,12 @@
+.container {
+  min-width: 0;
+  padding: clamp(0.75rem, 2.5vw, 1rem);
+  text-align: left;
+}
+
+@media (min-width: 801px) {
+  .scrollable {
+    max-height: max(16rem, calc(100dvh - 9rem));
+    overflow-y: auto;
+  }
+}

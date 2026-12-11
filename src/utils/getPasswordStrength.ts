@@ -1,3 +1,5 @@
+// DISABLED FEATURE
+
 import { passwordStrength, password } from "./types";
 type getPasswordStrength = (password: password) => passwordStrength
 

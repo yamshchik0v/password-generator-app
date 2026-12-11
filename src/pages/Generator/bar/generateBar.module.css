@@ -7,8 +7,7 @@
 }
 
 .generateButton {
-  width: 100%;
-  max-width: 5.5rem;
+
   font-size: 1.2rem;
   display: block;
   border-top-left-radius: 0 !important;
@@ -17,14 +16,11 @@
 
 .textField {
   width: 100%;
-  border-top-right-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
+  border-radius: 2rem;
   flex: 1 1 auto;
 }
 
 .textField > input {
-  font-size: clamp(0.5rem, 0.4643rem + 1.4286vw, 0.8rem);
   padding: 0;
   text-align: center;
-  padding: 0 .5rem;
 }

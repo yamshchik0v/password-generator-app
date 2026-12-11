@@ -14,7 +14,7 @@ export enum passwordStrength {
   VERYHARD
 }
 export interface passwordElement {
-  id: number
+  id: string
   length: number
   password: string;
   timestamp: number
@@ -33,3 +33,5 @@ export interface passwordFilters {
   from?: string | null
   to?: string | null
 }
+
+export type password = string

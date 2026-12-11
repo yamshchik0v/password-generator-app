@@ -4,6 +4,7 @@ interface ISliderComponentProps {
   passwordLength: number
   handleSliderChange: (_e: Event, value: number | number[], _activeThumb: number) => void
   className?: string
+  isDisabled?: boolean
 }
 interface ISliderLength {
   min: number,
@@ -40,7 +41,7 @@ function valuetext(value: number): string {
   return `${value}`
 }
 
-const SliderComponent = ({ passwordLength, handleSliderChange, className }: ISliderComponentProps) => {
+const SliderComponent = ({ passwordLength, handleSliderChange, isDisabled = false, className }: ISliderComponentProps) => {
   return (
     <Slider
       min={sliderLength.min}
@@ -54,6 +55,7 @@ const SliderComponent = ({ passwordLength, handleSliderChange, className }: ISli
       name="passwordLength"
       onChange={handleSliderChange}
       className={className}
+      disabled={isDisabled}
     />
   )
 }

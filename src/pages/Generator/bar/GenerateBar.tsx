@@ -1,18 +1,15 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import TextFieldComponent from '../../../components/UI/textfield/TextFieldComponent'
-import { Box, Button } from '@mui/material'
-import { useAppDispatch, useAppSelector } from '../../../app/hooks'
-import { selectIsAllSymbolsDisabled } from '../../../features/selectors'
-import passwordGenerator from '../../../utils/passwordGenerator'
-import { addToHistory } from '../../../features/historySlice'
-import { RootState } from '../../../app/store'
+import Box from '@mui/material/Box'
 import styles from './generateBar.module.css'
 
-const GenerateBar = () => {
-  const [passwordString, setPasswordString] = useState<string>('')
-  const isConfigurationDisabled: boolean = useAppSelector(selectIsAllSymbolsDisabled)
-  const configuration = useAppSelector((state: RootState) => state.configuration)
-  const dispatch = useAppDispatch()
+interface GenerateBarProps {
+  password: string
+  onPasswordChange: (value: string) => void
+  onGenerate: () => void
+}
+
+const GenerateBar = ({ password, onPasswordChange, onGenerate }: GenerateBarProps) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -25,33 +22,15 @@ const GenerateBar = () => {
     return () => window.removeEventListener('keydown', handleUserKeyDown)
   }, [])
 
-  function textFieldOnChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setPasswordString(e.target.value)
-  }
-
-  function handleGenerate() {
-    const newPassword = passwordGenerator(configuration)
-    setPasswordString(newPassword.password)
-    dispatch(addToHistory(newPassword))
-  }
-
   return (
     <Box className={styles.container}>
       <TextFieldComponent
         inputRef={inputRef}
-        onChange={textFieldOnChange}
-        value={passwordString}
+        onChange={(event) => onPasswordChange(event.target.value)}
+        value={password}
         className={styles.textField}
+        handleGenerate={onGenerate}
       />
-      <Button
-        className={styles.generateButton}
-        variant='contained'
-        onClick={handleGenerate}
-        disabled={isConfigurationDisabled}
-        disableElevation={true}
-      >
-        New
-      </Button>
     </Box>
   )
 }

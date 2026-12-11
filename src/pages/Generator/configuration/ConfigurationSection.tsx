@@ -6,29 +6,28 @@ import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 import Checkbox from '@mui/material/Checkbox'
 import Tooltip from '@mui/material/Tooltip'
-import Paper from '@mui/material/Paper'
 import { useAppDispatch, useAppSelector } from '../../../app/hooks.ts'
 import { updateConfiguration } from '../../../features/configurationSlice.ts'
 import type { RootState } from '../../../app/store.ts'
 import { useCallback, useState } from 'react'
 import styles from './configurationSection.module.css'
 import { sliderLength } from '../../../components/UI/slider/SliderComponent.tsx'
-import { ToggleOff, ToggleOn } from '@mui/icons-material'
+import { ToggleOn } from '@mui/icons-material'
+import { selectIsAllSymbolsDisabled,selectIsAnySymbolDisabled } from '../../../features/selectors.ts'
 
-const ConfigurationSection = () => {
+const ConfigurationSection = ({ onSliderChange }: { onSliderChange: () => void }) => {
   const configuration = useAppSelector((state: RootState) => state.configuration)
   const dispatch = useAppDispatch()
   const [localValue, setLocalValue] = useState<string | number>(configuration.passwordLength)
-
-  const handleSliderChange = useCallback(
-    (_e: Event, value: number | number[], _activeThumb: number) => {
-      if (typeof value === 'number') {
-        setLocalValue(value)
-        dispatch(updateConfiguration({ ...configuration, passwordLength: value }))
-      }
-    },
-    [configuration, dispatch]
-  )
+  const isConfigurationDisabled: boolean = useAppSelector(selectIsAllSymbolsDisabled)
+  const isAnySymbolDisabled: boolean = useAppSelector(selectIsAnySymbolDisabled)
+  
+  function handleSliderChange(_event: Event, value: number | number[]) {
+    if (typeof value !== 'number' || value === configuration.passwordLength) return
+    setLocalValue(value)
+    dispatch(updateConfiguration({ ...configuration, passwordLength: value }))
+    onSliderChange()
+  }
   const handlerTextFieldLength = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalValue(e.target.value === '' ? '' : +e.target.value)
   }, [])
@@ -69,20 +68,8 @@ const ConfigurationSection = () => {
     )
   }
 
-  const handleDisableButton = () => {
-    dispatch(
-      updateConfiguration({
-        ...configuration,
-        lowerLetters: false,
-        upperLetters: false,
-        digits: false,
-        specialCharacters: false,
-      })
-    )
-  }
-
   return (
-    <Paper className={styles.container}>
+    <Box className={styles.container}>
       <FormGroup>
         <Box className={styles.sliderBox}>
           <TextField
@@ -96,35 +83,28 @@ const ConfigurationSection = () => {
             className={styles.slider}
             handleSliderChange={handleSliderChange}
             passwordLength={configuration.passwordLength}
+            isDisabled={isConfigurationDisabled}
           />
-        </Box>
-        <Box className={styles.fastInteraction}>
-          <Button variant='outlined' startIcon={<ToggleOn />} onClick={handleEnableButton}>
-            Enable all
-          </Button>
-          <Button variant='outlined' color='secondary' startIcon={<ToggleOff />} onClick={handleDisableButton}>
-            Disable all
-          </Button>
         </Box>
         <Box className={styles.configurationContainer}>
           <Tooltip title='a-z' placement='bottom' followCursor>
             <FormControlLabel
               control={<Checkbox checked={configuration.lowerLetters} onChange={handleSwitch} name='lowerLetters' />}
-              label='Lower letters'
+              label='Малые буквы'
               className={styles.configuration}
             />
           </Tooltip>
           <Tooltip title='A-Z' placement='bottom' followCursor>
             <FormControlLabel
               control={<Checkbox checked={configuration.upperLetters} onChange={handleSwitch} name='upperLetters' />}
-              label='Upper letters'
+              label='Заглавные буквы'
               className={styles.configuration}
             />
           </Tooltip>
           <Tooltip title='0-9' placement='bottom' followCursor>
             <FormControlLabel
               control={<Checkbox checked={configuration.digits} onChange={handleSwitch} name='digits' />}
-              label='Digits'
+              label='Цифры'
               className={styles.configuration}
             />
           </Tooltip>
@@ -133,13 +113,18 @@ const ConfigurationSection = () => {
               control={
                 <Checkbox checked={configuration.specialCharacters} onChange={handleSwitch} name='specialCharacters' />
               }
-              label='Special characters'
+              label='Спец. символы'
               className={styles.configuration}
             />
           </Tooltip>
         </Box>
       </FormGroup>
-    </Paper>
+        <Box className={styles.fastInteraction}>
+          <Button variant='contained' disabled={!isAnySymbolDisabled} startIcon={<ToggleOn />} onClick={handleEnableButton}>
+            Включить все
+          </Button>
+        </Box>
+    </Box>
   )
 }
 
