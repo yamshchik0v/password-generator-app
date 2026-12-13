@@ -6,6 +6,9 @@ import CachedIcon from '@mui/icons-material/Cached';
 import { Box, IconButton, Snackbar } from '@mui/material'
 import { selectIsAllSymbolsDisabled } from '../../../features/selectors'
 import { useAppSelector } from '../../../app/hooks'
+import { hasOnlyPasswordCharacters, passwordCharacters } from '../../../utils/passwordCharacters'
+
+const invalidCharactersMessage = `Допустимы только латинские буквы, цифры и спецсимволы: ${passwordCharacters.specialCharacters}`
 
 interface ITextFieldComponentProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
@@ -23,15 +26,31 @@ function getPasswordFontSize(length: number): number {
 }
 
 const TextFieldComponent = ({ onChange, value, inputRef, className, handleGenerate,  }: ITextFieldComponentProps) => {
-  const [copyMessage, setCopyMessage] = useState<string | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
   const isConfigurationDisabled: boolean = useAppSelector(selectIsAllSymbolsDisabled)
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    if (!hasOnlyPasswordCharacters(event.target.value)) {
+      setMessage(invalidCharactersMessage)
+      return
+    }
+    if (message === invalidCharactersMessage) setMessage(null)
+    onChange(event)
+  }
+
+  function handlePaste(event: React.ClipboardEvent<HTMLInputElement>) {
+    if (!hasOnlyPasswordCharacters(event.clipboardData.getData('text/plain'))) {
+      event.preventDefault()
+      setMessage(invalidCharactersMessage)
+    }
+  }
 
   async function handleCopy() {
     try {
       await copyToClipboard(value)
-      setCopyMessage('Пароль скопирован')
+      setMessage('Пароль скопирован')
     } catch {
-      setCopyMessage('Не удалось скопировать пароль')
+      setMessage('Не удалось скопировать пароль')
     }
   }
   return (
@@ -39,11 +58,12 @@ const TextFieldComponent = ({ onChange, value, inputRef, className, handleGenera
       <OutlinedInput
         id='passwordField'
         value={value}
-        onChange={onChange}
+        onChange={handleChange}
         className={className}
         sx={{ height: 48 }}
         slotProps={{
           input: {
+            onPaste: handlePaste,
             style: {
               fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
               fontSize: getPasswordFontSize(value.length),
@@ -66,10 +86,11 @@ const TextFieldComponent = ({ onChange, value, inputRef, className, handleGenera
         color='primary'
       />
       <Snackbar
-        open={copyMessage !== null}
+        key={message}
+        open={message !== null}
         autoHideDuration={3000}
-        onClose={() => setCopyMessage(null)}
-        message={copyMessage}
+        onClose={() => setMessage(null)}
+        message={message}
       />
     </>
   )

@@ -1,3 +1,4 @@
+import { passwordCharacters } from '../../../utils/passwordCharacters'
 import ExpandMore from '@mui/icons-material/ExpandMore'
 import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked'
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material'
@@ -6,7 +7,7 @@ import styles from './passwordGuide.module.css'
 const recommendations = [
   { id: 'length', label: 'Длина пароля не менее 12 символов' },
   { id: 'letters', label: 'Содержит строчные, прописные буквы, цифры' },
-  { id: 'symbols', label: 'Содержит символы: !@#$%^&*()_=+[]{};:\'"\\|,<>./?~' },
+  { id: 'symbols', label: `Содержит символы: ${passwordCharacters.specialCharacters}` },
 ]
 
 const topics = [

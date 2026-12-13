@@ -13,7 +13,7 @@ import type { RootState } from '../../app/store'
 import { selectConfiguration, selectIsAllSymbolsDisabled } from '../../features/selectors'
 import generatePassword from '../../utils/generatePassword'
 
-const sliderDebounceMs = 300
+const lengthDebounceMs = 300
 
 export const Generator = () => {
   const [password, setPassword] = useState('')
@@ -34,7 +34,7 @@ export const Generator = () => {
 
   function scheduleGeneration() {
     window.clearTimeout(generationTimer.current)
-    generationTimer.current = window.setTimeout(handleGenerate, sliderDebounceMs)
+    generationTimer.current = window.setTimeout(handleGenerate, lengthDebounceMs)
   }
 
   function handlePasswordChange(value: string) {
@@ -47,7 +47,7 @@ export const Generator = () => {
       <Box component='main' className={styles.columns}>
         <PaperSection label='Генератор паролей'>
           <GenerateBar password={password} onPasswordChange={handlePasswordChange} onGenerate={handleGenerate} />
-          <ConfigurationSection onSliderChange={scheduleGeneration} />
+          <ConfigurationSection onLengthChange={scheduleGeneration} />
         </PaperSection>
         <PaperSection component='aside' label='Рекомендации по паролям' scrollable>
           <PasswordGuide />

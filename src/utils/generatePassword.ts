@@ -1,5 +1,6 @@
 import type { pwConfiguration, passwordElement } from './types'
 import getPasswordStrengthNumber from './getPasswordStrength'
+import { passwordCharacters } from './passwordCharacters'
 
 function getRandomIndex(size: number): number {
   const buffer = new Uint32Array(1)
@@ -11,42 +12,24 @@ function getRandomIndex(size: number): number {
   return buffer[0] % size
 }
 
-function getRandomUpperLetter(): string {
-  const upperLetters: string = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-  return upperLetters[getRandomIndex(upperLetters.length)]
-}
-
-function getRandomLowerLetter(): string {
-  const lowerLetters: string = 'abcdefghijklmnopqrstuvwxyz'
-  return lowerLetters[getRandomIndex(lowerLetters.length)]
-}
-
-function getRandomDigit(): string {
-  return getRandomIndex(10).toString()
-}
-
-function getRandomSpecialCharacter(): string {
-  const specialCharacters: string = '!@#$%^&*()_=+[]{};:\'"\\|,<>./?~'
-  return specialCharacters[getRandomIndex(specialCharacters.length)]
-}
-
 export default function generatePassword(configuration: pwConfiguration): passwordElement {
   let generatedPassword: string = ''
 
-  const charGetters: (() => string)[] = []
+  const characterGroups: string[] = []
 
-  if (configuration.upperLetters) charGetters.push(getRandomUpperLetter)
-  if (configuration.lowerLetters) charGetters.push(getRandomLowerLetter)
-  if (configuration.digits) charGetters.push(getRandomDigit)
-  if (configuration.specialCharacters) charGetters.push(getRandomSpecialCharacter)
-  if (charGetters.length === 0 && configuration.passwordLength > 0) {
+  if (configuration.upperLetters) characterGroups.push(passwordCharacters.upperLetters)
+  if (configuration.lowerLetters) characterGroups.push(passwordCharacters.lowerLetters)
+  if (configuration.digits) characterGroups.push(passwordCharacters.digits)
+  if (configuration.specialCharacters) characterGroups.push(passwordCharacters.specialCharacters)
+  if (characterGroups.length === 0 && configuration.passwordLength > 0) {
     throw new Error('Enable at least one character type to generate a password')
   }
 
   let i = 0
 
   while (i < configuration.passwordLength) {
-    generatedPassword += charGetters[getRandomIndex(charGetters.length)]()
+    const characters = characterGroups[getRandomIndex(characterGroups.length)]
+    generatedPassword += characters[getRandomIndex(characters.length)]
     i++
   }
 

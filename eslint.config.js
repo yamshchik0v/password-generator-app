@@ -22,8 +22,8 @@ export default tseslint.config(
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },
-        {'quotes': ['error', 'single', {'avoidEscape': true}]}
       ],
+      quotes: ['error', 'single', { avoidEscape: true }],
     },
   }
 )

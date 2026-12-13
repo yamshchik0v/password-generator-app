@@ -1,4 +1,5 @@
 import { Slider } from '@mui/material'
+import { sliderLength } from './sliderLength'
 
 interface ISliderComponentProps {
   passwordLength: number
@@ -6,29 +7,18 @@ interface ISliderComponentProps {
   className?: string
   isDisabled?: boolean
 }
-interface ISliderLength {
-  min: number,
-  max: number,
-  average: number
-}
-
-export const sliderLength: ISliderLength = {
-  min: 8,
-  max: 36,
-  get average () { return Math.round((this.max + this.min)/2) },
-}
-
 interface mark {
   value: number
   label: string
 }
+
 const marks: mark[] = [
   {
     value: sliderLength.min,
     label: '',
   },
   {
-    value: sliderLength.average,
+    value: sliderLength.recommended,
     label: '',
   },
   {
@@ -46,7 +36,7 @@ const SliderComponent = ({ passwordLength, handleSliderChange, isDisabled = fals
     <Slider
       min={sliderLength.min}
       max={sliderLength.max}
-      defaultValue={sliderLength.average}
+      defaultValue={sliderLength.recommended}
       aria-label="Password length"
       getAriaValueText={valuetext}
       marks={marks}
