@@ -1,3 +1,5 @@
+export const recommendedPasswordLength = 16
+
 export const passwordCharacters = {
   upperLetters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   lowerLetters: 'abcdefghijklmnopqrstuvwxyz',

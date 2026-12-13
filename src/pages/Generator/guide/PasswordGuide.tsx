@@ -1,14 +1,38 @@
-import { passwordCharacters } from '../../../utils/passwordCharacters'
+import { checkPasswordComposition } from '../../../utils/checkPasswordComposition'
+import { recommendedPasswordLength } from '../../../utils/passwordCharacters'
+import { findPasswordPatterns } from '../../../utils/findPasswordPatterns'
+import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
 import ExpandMore from '@mui/icons-material/ExpandMore'
+import HighlightOff from '@mui/icons-material/HighlightOff'
 import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked'
-import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Typography } from '@mui/material'
 import styles from './passwordGuide.module.css'
 
-const recommendations = [
-  { id: 'length', label: 'Длина пароля не менее 12 символов' },
-  { id: 'letters', label: 'Содержит строчные, прописные буквы, цифры' },
-  { id: 'symbols', label: `Содержит символы: ${passwordCharacters.specialCharacters}` },
-]
+function RecommendationStatus({ passed }: { passed?: boolean }) {
+  const status = passed === undefined ? 'Ожидает проверки' : passed ? 'Выполнено' : 'Не выполнено'
+  const Icon = passed === undefined ? RadioButtonUnchecked : passed ? CheckCircleOutline : HighlightOff
+  const color = passed === undefined ? 'action' : passed ? 'success' : 'error'
+
+  return (
+    <>
+      <Icon color={color} fontSize='small' aria-hidden />
+      <span className={styles.visuallyHidden}>{status}: </span>
+    </>
+  )
+}
+
+function CharacterLabel({ label, present }: { label: string; present?: boolean }) {
+  const color = present === undefined ? 'text.primary' : present ? 'success.main' : 'error.main'
+
+  return (
+    <Box component='code' className={styles.characterLabel} sx={{ color, bgcolor: 'action.hover' }}>
+      {label}
+      {present !== undefined && (
+        <span className={styles.visuallyHidden}>{present ? ' (есть)' : ' (отсутствуют)'}</span>
+      )}
+    </Box>
+  )
+}
 
 const topics = [
   {
@@ -34,17 +58,41 @@ const topics = [
   
 ]
 
-export default function PasswordGuide() {
+export default function PasswordGuide({ password }: { password: string }) {
+  const checks = checkPasswordComposition(password)
+  const patterns = findPasswordPatterns(password)
+  const hasAllCharacterTypes = checks
+    ? checks.lowerLetters && checks.upperLetters && checks.digits && checks.specialCharacters
+    : undefined
+
   return (
     <>
       <ul className={styles.recommendations}>
-        {recommendations.map(({ id, label }) => (
-          <li key={id}>
-            <RadioButtonUnchecked color='action' fontSize='small' />
-            <Typography variant='body2'>{label}</Typography>
-          </li>
-        ))}
+        <li>
+          <RecommendationStatus passed={checks?.length} />
+          <Typography variant='body2'>Не менее {recommendedPasswordLength} символов</Typography>
+        </li>
+        <li>
+          <RecommendationStatus passed={hasAllCharacterTypes} />
+          <Typography variant='body2'>
+            Есть <CharacterLabel label='малые' present={checks?.lowerLetters} />,{' '}
+            <CharacterLabel label='заглавные' present={checks?.upperLetters} /> буквы,{' '}
+            <CharacterLabel label='цифры' present={checks?.digits} />,{' '}
+            <CharacterLabel label='символы' present={checks?.specialCharacters} />
+          </Typography>
+        </li>
       </ul>
+
+      {checks?.commonPassword && (
+        <Alert severity='warning' sx={{ mb: 2 }}>
+          Распространённый пароль. Выберите другой или сгенерируйте новый.
+        </Alert>
+      )}
+      {patterns.length > 0 && (
+        <Alert severity='warning' sx={{ mb: 2 }}>
+          Обнаружены простые шаблоны: {patterns.join(', ')}.
+        </Alert>
+      )}
 
       <Box className={styles.topics}>
         {topics.map(({ id, title, text }) => (

@@ -50,7 +50,7 @@ export const Generator = () => {
           <ConfigurationSection onLengthChange={scheduleGeneration} />
         </PaperSection>
         <PaperSection component='aside' label='Рекомендации по паролям' scrollable>
-          <PasswordGuide />
+          <PasswordGuide password={password} />
         </PaperSection>
         <PaperSection className={styles.benefits} label='Преимущества генератора'>
           <GeneratorBenefits />
