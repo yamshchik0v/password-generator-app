@@ -6,11 +6,11 @@ import CachedIcon from '@mui/icons-material/Cached';
 import { Box, IconButton, Snackbar } from '@mui/material'
 import { selectIsAllSymbolsDisabled } from '../../../features/selectors'
 import { useAppSelector } from '../../../app/hooks'
-import { hasOnlyPasswordCharacters, passwordCharacters } from '../../../utils/passwordCharacters'
+import { hasOnlyPasswordCharacters, passwordCharacters } from '../../../utils/password/passwordCharacters'
 
 const invalidCharactersMessage = `Допустимы только латинские буквы, цифры и спецсимволы: ${passwordCharacters.specialCharacters}`
 
-interface ITextFieldComponentProps {
+interface PasswordInputProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
   value: string
   inputRef: RefObject<HTMLInputElement>
@@ -25,7 +25,7 @@ function getPasswordFontSize(length: number): number {
   return 24 - ((clampedLength - 8) * 10) / 28
 }
 
-const TextFieldComponent = ({ onChange, value, inputRef, className, handleGenerate,  }: ITextFieldComponentProps) => {
+const PasswordInput = ({ onChange, value, inputRef, className, handleGenerate,  }: PasswordInputProps) => {
   const [message, setMessage] = useState<string | null>(null)
   const isConfigurationDisabled: boolean = useAppSelector(selectIsAllSymbolsDisabled)
 
@@ -96,4 +96,4 @@ const TextFieldComponent = ({ onChange, value, inputRef, className, handleGenera
   )
 }
 
-export default TextFieldComponent
+export default PasswordInput

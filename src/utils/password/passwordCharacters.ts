@@ -1,3 +1,5 @@
+import type { pwConfiguration } from './types'
+
 export const recommendedPasswordLength = 16
 
 export const passwordCharacters = {
@@ -8,6 +10,11 @@ export const passwordCharacters = {
 }
 
 const allowedCharacters = new Set(Object.values(passwordCharacters).join(''))
+
+export function getEnabledCharacterGroups(configuration: pwConfiguration): string[] {
+  const groups = ['upperLetters', 'lowerLetters', 'digits', 'specialCharacters'] as const
+  return groups.filter((group) => configuration[group]).map((group) => passwordCharacters[group])
+}
 
 export function hasOnlyPasswordCharacters(value: string): boolean {
   for (const character of value) {

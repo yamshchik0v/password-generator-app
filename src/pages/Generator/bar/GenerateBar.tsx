@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import TextFieldComponent from '../../../components/UI/textfield/TextFieldComponent'
+import PasswordInput from './PasswordInput'
 import Box from '@mui/material/Box'
 import styles from './generateBar.module.css'
 
@@ -24,7 +24,7 @@ const GenerateBar = ({ password, onPasswordChange, onGenerate }: GenerateBarProp
 
   return (
     <Box className={styles.container}>
-      <TextFieldComponent
+      <PasswordInput
         inputRef={inputRef}
         onChange={(event) => onPasswordChange(event.target.value)}
         value={password}

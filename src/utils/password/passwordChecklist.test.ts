@@ -41,17 +41,37 @@ describe('checkPasswordComposition', () => {
 
 describe('findPasswordPatterns', () => {
   it.each([
-    ['aaaaaa', 'повторяющиеся символы или фрагменты'],
-    ['abcabcabc', 'повторяющиеся символы или фрагменты'],
-    ['ABcdef', 'последовательность букв или цифр'],
-    ['987654', 'последовательность букв или цифр'],
-    ['QwErTy', 'цепочка соседних клавиш'],
-    ['ytrewq', 'цепочка соседних клавиш'],
-  ])('detects the dominant pattern in %j', (password, pattern) => {
-    expect(findPasswordPatterns(password)).toContain(pattern)
+    ['aaaaaa', 'aaaaaa'],
+    ['abcabcabc', 'abcabcabc'],
+    ['ABcdef', 'ABcdef'],
+    ['987654', '987654'],
+    ['QwErTy', 'QwErTy'],
+    ['ytrewq', 'ytrewq'],
+    ['0000001', '000000'],
+    ['abc', 'abc'],
+    ['asd', 'asd'],
+    ['123', '123'],
+  ])('returns the original dominant fragment in %j', (password, pattern) => {
+    expect(findPasswordPatterns(password)).toEqual([pattern])
   })
 
-  it.each(['', 'abc', 'z#9Kqwerty8N!2mV@', 'z#9Kaaa8N!2mV@'])('ignores short or minor patterns in %j', (password) => {
+  it('lists distinct fragments in the order they appear', () => {
+    expect(findPasswordPatterns('12345qwerty')).toEqual(['12345', 'qwerty'])
+    expect(findPasswordPatterns('qwertyqwerty')).toEqual(['qwertyqwerty'])
+  })
+
+  it('combines keyboard fragments, including three adjacent keys', () => {
+    expect(findPasswordPatterns('zxcvbnasdqwerty')).toEqual(['zxcvbn', 'asd', 'qwerty'])
+  })
+
+  it('includes three consecutive digits in a password dominated by patterns', () => {
+    expect(findPasswordPatterns('ASDzxc123')).toEqual(['ASD', 'zxc', '123'])
+    expect(findPasswordPatterns('ASDzxc321')).toEqual(['ASD', 'zxc', '321'])
+  })
+
+  it.each([
+    '', 'ab', '12', 'z#9Kqwerty8N!2mV@', 'z#9Kaaa8N!2mV@', '1!abcde!2345V@7#K29Xz',
+  ])('ignores short or minor patterns in %j', (password) => {
     expect(findPasswordPatterns(password)).toEqual([])
   })
 })

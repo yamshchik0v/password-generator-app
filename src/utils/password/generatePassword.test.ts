@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals'
 import generatePassword from './generatePassword'
 import { hasOnlyPasswordCharacters, passwordCharacters } from './passwordCharacters'
-import { passwordStrength } from './types'
 import type { pwConfiguration } from './types'
 
 const noGroups: pwConfiguration = {
@@ -65,14 +64,9 @@ describe('generatePassword', () => {
       password: expect.stringMatching(/^[a-z0-9]{16}$/),
       timestamp: 1234,
       length: 16,
-      strength: expect.any(Number),
     })
   })
 
-  it('assigns the current strength rating to a short numeric password', () => {
-    const result = generatePassword({ ...noGroups, passwordLength: 4, digits: true })
-    expect(result.strength).toBe(passwordStrength.VERYWEAK)
-  })
 })
 
 describe('hasOnlyPasswordCharacters', () => {

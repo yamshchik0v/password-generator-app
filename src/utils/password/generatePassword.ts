@@ -1,6 +1,5 @@
 import type { pwConfiguration, passwordElement } from './types'
-import getPasswordStrengthNumber from './getPasswordStrength'
-import { passwordCharacters } from './passwordCharacters'
+import { getEnabledCharacterGroups } from './passwordCharacters'
 
 function getRandomIndex(size: number): number {
   const buffer = new Uint32Array(1)
@@ -15,12 +14,7 @@ function getRandomIndex(size: number): number {
 export default function generatePassword(configuration: pwConfiguration): passwordElement {
   let generatedPassword: string = ''
 
-  const characterGroups: string[] = []
-
-  if (configuration.upperLetters) characterGroups.push(passwordCharacters.upperLetters)
-  if (configuration.lowerLetters) characterGroups.push(passwordCharacters.lowerLetters)
-  if (configuration.digits) characterGroups.push(passwordCharacters.digits)
-  if (configuration.specialCharacters) characterGroups.push(passwordCharacters.specialCharacters)
+  const characterGroups = getEnabledCharacterGroups(configuration)
   if (characterGroups.length === 0 && configuration.passwordLength > 0) {
     throw new Error('Enable at least one character type to generate a password')
   }
@@ -38,6 +32,5 @@ export default function generatePassword(configuration: pwConfiguration): passwo
     password: generatedPassword,
     timestamp: Date.now(),
     length: configuration.passwordLength,
-    strength: getPasswordStrengthNumber(generatedPassword)
   }
 }

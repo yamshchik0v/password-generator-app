@@ -1,4 +1,4 @@
-import { recommendedPasswordLength } from '../../../utils/passwordCharacters'
+import { recommendedPasswordLength } from '../../../utils/password/passwordCharacters'
 
 export const sliderLength = {
   min: 4,

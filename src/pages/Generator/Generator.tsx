@@ -11,12 +11,16 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from 'react-redux'
 import type { RootState } from '../../app/store'
 import { selectConfiguration, selectIsAllSymbolsDisabled } from '../../features/selectors'
-import generatePassword from '../../utils/generatePassword'
+import generatePassword from '../../utils/password/generatePassword'
+import type { pwConfiguration } from '../../utils/password/types'
 
 const lengthDebounceMs = 300
 
 export const Generator = () => {
-  const [password, setPassword] = useState('')
+  const [{ password, generationConfiguration }, setPassword] = useState<{
+    password: string
+    generationConfiguration: pwConfiguration | null
+  }>({ password: '', generationConfiguration: null })
   const store = useStore<RootState>()
   const generationTimer = useRef<number | undefined>(undefined)
 
@@ -28,7 +32,8 @@ export const Generator = () => {
     window.clearTimeout(generationTimer.current)
     const state = store.getState()
     if (!selectIsAllSymbolsDisabled(state)) {
-      setPassword(generatePassword(selectConfiguration(state)).password)
+      const configuration = selectConfiguration(state)
+      setPassword({ password: generatePassword(configuration).password, generationConfiguration: configuration })
     }
   }
 
@@ -39,7 +44,7 @@ export const Generator = () => {
 
   function handlePasswordChange(value: string) {
     window.clearTimeout(generationTimer.current)
-    setPassword(value)
+    setPassword({ password: value, generationConfiguration: null })
   }
 
   return (
@@ -50,7 +55,7 @@ export const Generator = () => {
           <ConfigurationSection onLengthChange={scheduleGeneration} />
         </PaperSection>
         <PaperSection component='aside' label='Рекомендации по паролям' scrollable>
-          <PasswordGuide password={password} />
+          <PasswordGuide password={password} generationConfiguration={generationConfiguration} />
         </PaperSection>
         <PaperSection className={styles.benefits} label='Преимущества генератора'>
           <GeneratorBenefits />

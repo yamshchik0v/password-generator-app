@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
-import type { pwConfiguration } from '../utils/types'
+import type { pwConfiguration } from '../utils/password/types'
 
 const defaultConfiguration: pwConfiguration = {
   passwordLength: 16,

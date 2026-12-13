@@ -1,4 +1,4 @@
-import { passwordCharacters } from '../../../utils/passwordCharacters'
+import { passwordCharacters } from '../../../utils/password/passwordCharacters'
 import FormGroup from '@mui/material/FormGroup'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import TextField from '@mui/material/TextField'
@@ -15,6 +15,13 @@ import styles from './configurationSection.module.css'
 import { sliderLength } from '../../../components/UI/slider/sliderLength'
 import { ToggleOn } from '@mui/icons-material'
 import { selectIsAllSymbolsDisabled,selectIsAnySymbolDisabled } from '../../../features/selectors.ts'
+
+const characterOptions = [
+  { key: 'lowerLetters', label: 'Малые буквы', tooltip: 'a-z' },
+  { key: 'upperLetters', label: 'Заглавные буквы', tooltip: 'A-Z' },
+  { key: 'digits', label: 'Цифры', tooltip: '0-9' },
+  { key: 'specialCharacters', label: 'Спец. символы', tooltip: passwordCharacters.specialCharacters },
+] as const
 
 const ConfigurationSection = ({ onLengthChange }: { onLengthChange: () => void }) => {
   const configuration = useAppSelector((state: RootState) => state.configuration)
@@ -88,36 +95,15 @@ const ConfigurationSection = ({ onLengthChange }: { onLengthChange: () => void }
           />
         </Box>
         <Box className={styles.configurationContainer}>
-          <Tooltip title='a-z' placement='bottom' followCursor>
-            <FormControlLabel
-              control={<Checkbox checked={configuration.lowerLetters} onChange={handleSwitch} name='lowerLetters' />}
-              label='Малые буквы'
-              className={styles.configuration}
-            />
-          </Tooltip>
-          <Tooltip title='A-Z' placement='bottom' followCursor>
-            <FormControlLabel
-              control={<Checkbox checked={configuration.upperLetters} onChange={handleSwitch} name='upperLetters' />}
-              label='Заглавные буквы'
-              className={styles.configuration}
-            />
-          </Tooltip>
-          <Tooltip title='0-9' placement='bottom' followCursor>
-            <FormControlLabel
-              control={<Checkbox checked={configuration.digits} onChange={handleSwitch} name='digits' />}
-              label='Цифры'
-              className={styles.configuration}
-            />
-          </Tooltip>
-          <Tooltip title={passwordCharacters.specialCharacters} placement='bottom' followCursor>
-            <FormControlLabel
-              control={
-                <Checkbox checked={configuration.specialCharacters} onChange={handleSwitch} name='specialCharacters' />
-              }
-              label='Спец. символы'
-              className={styles.configuration}
-            />
-          </Tooltip>
+          {characterOptions.map(({ key, label, tooltip }) => (
+            <Tooltip key={key} title={tooltip} placement='bottom' followCursor>
+              <FormControlLabel
+                control={<Checkbox checked={configuration[key]} onChange={handleSwitch} name={key} />}
+                label={label}
+                className={styles.configuration}
+              />
+            </Tooltip>
+          ))}
         </Box>
       </FormGroup>
         <Box className={styles.fastInteraction}>

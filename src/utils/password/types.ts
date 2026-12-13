@@ -6,19 +6,11 @@ export interface pwConfiguration {
     specialCharacters: boolean
   }
 
-export enum passwordStrength {
-  VERYWEAK = 1,
-  WEAK,
-  MEDIUM,
-  HARD,
-  VERYHARD
-}
 export interface passwordElement {
   id: string
   length: number
   password: string;
   timestamp: number
-  strength?: passwordStrength
 }
 export type passwordHistory = passwordElement[]
 
@@ -27,7 +19,6 @@ export type onConfigurationChange = (config: pwConfiguration) => void
 export interface passwordFilters {
   text?: string
   length?: string | null
-  strengths?: passwordStrength[]
   from?: string | null
   to?: string | null
 }
