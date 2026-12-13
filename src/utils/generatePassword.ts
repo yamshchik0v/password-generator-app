@@ -38,7 +38,6 @@ export default function generatePassword(configuration: pwConfiguration): passwo
     password: generatedPassword,
     timestamp: Date.now(),
     length: configuration.passwordLength,
-    favorite: false,
     strength: getPasswordStrengthNumber(generatedPassword)
   }
 }

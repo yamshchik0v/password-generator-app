@@ -18,7 +18,6 @@ export interface passwordElement {
   length: number
   password: string;
   timestamp: number
-  favorite?: boolean
   strength?: passwordStrength
 }
 export type passwordHistory = passwordElement[]
@@ -29,7 +28,6 @@ export interface passwordFilters {
   text?: string
   length?: string | null
   strengths?: passwordStrength[]
-  favorite?: boolean
   from?: string | null
   to?: string | null
 }
