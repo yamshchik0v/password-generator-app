@@ -2,7 +2,6 @@ import HelpOutline from '@mui/icons-material/HelpOutline'
 import { Box, IconButton, Paper, Tooltip, Typography } from '@mui/material'
 import { assessPassword } from '../../../utils/password/assessPassword'
 import { formatBruteForceTime } from '../../../utils/password/estimateBruteForceTime'
-import type { pwConfiguration } from '../../../utils/password/types'
 import PasswordChecklist from './PasswordChecklist'
 
 const verdicts = {
@@ -30,11 +29,8 @@ function MetricLabel({ label, explanation }: { label: string; explanation: strin
   )
 }
 
-export default function PasswordAssessment({ password, generationConfiguration }: {
-  password: string
-  generationConfiguration: pwConfiguration | null
-}) {
-  const assessment = assessPassword(password, generationConfiguration)
+export default function PasswordAssessment({ password }: { password: string }) {
+  const assessment = assessPassword(password)
   const verdict = assessment ? verdicts[assessment.verdict] : null
 
   return (
@@ -63,9 +59,7 @@ export default function PasswordAssessment({ password, generationConfiguration }
             <Box>
               <MetricLabel
                 label='Энтропия'
-                explanation={generationConfiguration
-                  ? 'Мера случайности в битах. Оценивается консервативно по настройкам генерации.'
-                  : 'Мера случайности в битах. Оценка предполагает случайный выбор из обнаруженных групп символов.'}
+                explanation='Теоретическая оценка в битах. Предполагает, что каждый символ выбирался случайно и с одинаковой вероятностью из групп, представленных в пароле.'
               />
               <Typography
                 component='dd'

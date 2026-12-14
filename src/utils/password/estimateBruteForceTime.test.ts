@@ -13,14 +13,8 @@ describe('estimateBruteForceSeconds', () => {
     expect(formatBruteForceTime(estimateBruteForceSeconds(1000, 94))).toBe('больше миллиона лет')
   })
 
-  it('uses generation settings for generated passwords and observed groups for manual input', () => {
+  it('uses the character groups present in the password', () => {
     expect(assessPassword('98765432')?.bruteForceSeconds).toBe(estimateBruteForceSeconds(8, 10))
-    expect(assessPassword('98765432', {
-      passwordLength: 8,
-      digits: true,
-      upperLetters: true,
-      lowerLetters: false,
-      specialCharacters: false,
-    })?.bruteForceSeconds).toBe(estimateBruteForceSeconds(8, 36))
+    expect(assessPassword('98765432Ab')?.bruteForceSeconds).toBe(estimateBruteForceSeconds(10, 62))
   })
 })

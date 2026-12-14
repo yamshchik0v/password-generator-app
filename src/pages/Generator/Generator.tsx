@@ -13,16 +13,18 @@ import { useStore } from 'react-redux'
 import type { RootState } from '../../app/store'
 import { selectConfiguration, selectIsAllSymbolsDisabled } from '../../features/selectors'
 import generatePassword from '../../utils/password/generatePassword'
-import type { pwConfiguration } from '../../utils/password/types'
 
 const lengthDebounceMs = 300
 
+function generateFromState(state: RootState) {
+  if (selectIsAllSymbolsDisabled(state)) return null
+
+  return generatePassword(selectConfiguration(state)).password
+}
+
 export const Generator = () => {
-  const [{ password, generationConfiguration }, setPassword] = useState<{
-    password: string
-    generationConfiguration: pwConfiguration | null
-  }>({ password: '', generationConfiguration: null })
   const store = useStore<RootState>()
+  const [password, setPassword] = useState(() => generateFromState(store.getState()) ?? '')
   const generationTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
@@ -31,11 +33,8 @@ export const Generator = () => {
 
   function handleGenerate() {
     window.clearTimeout(generationTimer.current)
-    const state = store.getState()
-    if (!selectIsAllSymbolsDisabled(state)) {
-      const configuration = selectConfiguration(state)
-      setPassword({ password: generatePassword(configuration).password, generationConfiguration: configuration })
-    }
+    const generated = generateFromState(store.getState())
+    if (generated !== null) setPassword(generated)
   }
 
   function scheduleGeneration() {
@@ -45,7 +44,7 @@ export const Generator = () => {
 
   function handlePasswordChange(value: string) {
     window.clearTimeout(generationTimer.current)
-    setPassword({ password: value, generationConfiguration: null })
+    setPassword(value)
   }
 
   return (
@@ -56,7 +55,7 @@ export const Generator = () => {
           <ConfigurationSection onLengthChange={scheduleGeneration} onGenerate={handleGenerate} />
         </PaperSection>
         <PaperSection component='aside' className={styles.assessment} label='Оценка пароля'>
-          <PasswordAssessment password={password} generationConfiguration={generationConfiguration} />
+          <PasswordAssessment password={password} />
         </PaperSection>
         <PaperSection className={styles.fullWidth} label='Гайд по паролям'>
           <PasswordGuide />

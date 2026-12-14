@@ -1,11 +1,10 @@
 import { checkPasswordComposition } from './checkPasswordComposition'
 import { analyzePasswordPatterns } from './findPasswordPatterns'
-import { getEnabledCharacterGroups, passwordCharacters } from './passwordCharacters'
+import { passwordCharacters } from './passwordCharacters'
 import { estimateBruteForceSeconds } from './estimateBruteForceTime'
-import type { pwConfiguration } from './types'
 
 const minimumLengthForGood = 8
-const minimumRandomBitsForStrong = 60
+const minimumEstimatedBitsForStrong = 60
 const minLengthForPatternException = 13
 const minUncoveredLength = 5
 
@@ -16,15 +15,7 @@ function getObservedAlphabet(value: string) {
   )
 }
 
-function getMinimumRandomBits(length: number, groups: string[]): number {
-  if (groups.length === 0) return 0
-
-  // The generator chooses a group first. Characters in the smallest group are the most likely.
-  const smallestGroupSize = Math.min(...groups.map((group) => group.length))
-  return length * Math.log2(groups.length * smallestGroupSize)
-}
-
-export function assessPassword(password: string, generationConfiguration: pwConfiguration | null = null) {
+export function assessPassword(password: string) {
   const checks = checkPasswordComposition(password)
   if (!checks) return null
 
@@ -34,15 +25,9 @@ export function assessPassword(password: string, generationConfiguration: pwConf
   const isWeak = password.length < minimumLengthForGood || checks.commonPassword ||
     (patterns.length > 0 && !canKeepGoodVerdict)
 
-  const groups = generationConfiguration
-    ? getEnabledCharacterGroups(generationConfiguration)
-    : getObservedAlphabet(password)
-  const alphabetSize = groups.reduce((size, group) => size + group.length, 0)
-  const entropyBits = generationConfiguration
-    ? getMinimumRandomBits(password.length, groups)
-    : password.length * Math.log2(Math.max(1, alphabetSize))
-  const isStrong = checks.length && generationConfiguration !== null && patterns.length === 0 &&
-    entropyBits >= minimumRandomBitsForStrong
+  const alphabetSize = getObservedAlphabet(password).reduce((size, group) => size + group.length, 0)
+  const entropyBits = password.length * Math.log2(Math.max(1, alphabetSize))
+  const isStrong = checks.length && patterns.length === 0 && entropyBits >= minimumEstimatedBitsForStrong
   const verdict = isWeak ? 'weak' : isStrong ? 'strong' : 'good'
 
   const bruteForceSeconds = estimateBruteForceSeconds(password.length, alphabetSize)
