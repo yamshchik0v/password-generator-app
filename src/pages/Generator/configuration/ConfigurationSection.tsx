@@ -23,12 +23,25 @@ const characterOptions = [
   { key: 'specialCharacters', label: 'Спец. символы', tooltip: passwordCharacters.specialCharacters },
 ] as const
 
-const ConfigurationSection = ({ onLengthChange }: { onLengthChange: () => void }) => {
+const recommendedConfiguration = {
+  passwordLength: sliderLength.recommended,
+  lowerLetters: true,
+  upperLetters: true,
+  digits: true,
+  specialCharacters: true,
+}
+
+const ConfigurationSection = ({ onLengthChange, onGenerate }: {
+  onLengthChange: () => void
+  onGenerate: () => void
+}) => {
   const configuration = useAppSelector((state: RootState) => state.configuration)
   const dispatch = useAppDispatch()
   const [localValue, setLocalValue] = useState<string | number>(configuration.passwordLength)
   const isConfigurationDisabled: boolean = useAppSelector(selectIsAllSymbolsDisabled)
   const isAnySymbolDisabled: boolean = useAppSelector(selectIsAnySymbolDisabled)
+  const isRecommendationMet =
+    !isAnySymbolDisabled && configuration.passwordLength >= recommendedConfiguration.passwordLength
   
   function applyLength(value: number) {
     setLocalValue(value)
@@ -51,23 +64,26 @@ const ConfigurationSection = ({ onLengthChange }: { onLengthChange: () => void }
     applyLength(Math.min(sliderLength.max, Math.max(sliderLength.min, roundedLength)))
   }
 
-  const handleSwitch = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const { name, checked } = e.target
-      dispatch(updateConfiguration({ ...configuration, [name]: checked }))
-    },
-    [configuration, dispatch]
-  )
-  const handleEnableButton = () => {
+  function handleSwitch(event: React.ChangeEvent<HTMLInputElement>) {
+    const { name, checked } = event.target
+    dispatch(updateConfiguration({ ...configuration, [name]: checked }))
+    onGenerate()
+  }
+
+  function handleEnableButton() {
     dispatch(
       updateConfiguration({
-        ...configuration,
-        lowerLetters: true,
-        upperLetters: true,
-        digits: true,
-        specialCharacters: true,
+        ...recommendedConfiguration,
+        passwordLength: configuration.passwordLength,
       })
     )
+    onGenerate()
+  }
+
+  function handleGenerateRecommended() {
+    setLocalValue(recommendedConfiguration.passwordLength)
+    dispatch(updateConfiguration(recommendedConfiguration))
+    onGenerate()
   }
 
   return (
@@ -106,11 +122,14 @@ const ConfigurationSection = ({ onLengthChange }: { onLengthChange: () => void }
           ))}
         </Box>
       </FormGroup>
-        <Box className={styles.fastInteraction}>
-          <Button variant='contained' disabled={!isAnySymbolDisabled} startIcon={<ToggleOn />} onClick={handleEnableButton}>
-            Включить все
-          </Button>
-        </Box>
+      <Box className={styles.fastInteraction}>
+        <Button variant='contained' disabled={!isAnySymbolDisabled} startIcon={<ToggleOn />} onClick={handleEnableButton}>
+          Включить все
+        </Button>
+        <Button variant='contained' color='secondary' disabled={isRecommendationMet} onClick={handleGenerateRecommended}>
+          Рекомендованные
+        </Button>
+      </Box>
     </Box>
   )
 }

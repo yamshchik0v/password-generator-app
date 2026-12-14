@@ -7,16 +7,14 @@ interface PaperSectionProps {
   label: string
   className?: string
   component?: 'section' | 'aside'
-  scrollable?: boolean
 }
 
-const PaperSection = ({ children, label, className, component = 'section', scrollable = false }: PaperSectionProps) => {
+const PaperSection = ({ children, label, className, component = 'section' }: PaperSectionProps) => {
   return (
     <Paper
       component={component}
-      className={[styles.container, scrollable && styles.scrollable, className].filter(Boolean).join(' ')}
+      className={className ? `${styles.container} ${className}` : styles.container}
       aria-label={label}
-      tabIndex={scrollable ? 0 : undefined}
     >
       {children}
     </Paper>

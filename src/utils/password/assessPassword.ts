@@ -1,6 +1,7 @@
 import { checkPasswordComposition } from './checkPasswordComposition'
 import { analyzePasswordPatterns } from './findPasswordPatterns'
 import { getEnabledCharacterGroups, passwordCharacters } from './passwordCharacters'
+import { estimateBruteForceSeconds } from './estimateBruteForceTime'
 import type { pwConfiguration } from './types'
 
 const minimumLengthForGood = 8
@@ -15,8 +16,7 @@ function getObservedAlphabet(value: string) {
   )
 }
 
-function getMinimumRandomBits(length: number, configuration: pwConfiguration): number {
-  const groups = getEnabledCharacterGroups(configuration)
+function getMinimumRandomBits(length: number, groups: string[]): number {
   if (groups.length === 0) return 0
 
   // The generator chooses a group first. Characters in the smallest group are the most likely.
@@ -34,12 +34,17 @@ export function assessPassword(password: string, generationConfiguration: pwConf
   const isWeak = password.length < minimumLengthForGood || checks.commonPassword ||
     (patterns.length > 0 && !canKeepGoodVerdict)
 
+  const groups = generationConfiguration
+    ? getEnabledCharacterGroups(generationConfiguration)
+    : getObservedAlphabet(password)
+  const alphabetSize = groups.reduce((size, group) => size + group.length, 0)
   const entropyBits = generationConfiguration
-    ? getMinimumRandomBits(password.length, generationConfiguration)
-    : password.length * Math.log2(Math.max(1, getObservedAlphabet(password).join('').length))
+    ? getMinimumRandomBits(password.length, groups)
+    : password.length * Math.log2(Math.max(1, alphabetSize))
   const isStrong = checks.length && generationConfiguration !== null && patterns.length === 0 &&
     entropyBits >= minimumRandomBitsForStrong
   const verdict = isWeak ? 'weak' : isStrong ? 'strong' : 'good'
 
-  return { checks, patterns, verdict, entropyBits } as const
+  const bruteForceSeconds = estimateBruteForceSeconds(password.length, alphabetSize)
+  return { checks, patterns, verdict, entropyBits, bruteForceSeconds } as const
 }

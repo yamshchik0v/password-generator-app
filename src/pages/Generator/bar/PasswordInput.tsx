@@ -74,10 +74,10 @@ const PasswordInput = ({ onChange, value, inputRef, className, handleGenerate,  
         }}
         endAdornment={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: 0 }}>
-            <IconButton aria-label='Скопировать пароль' disableTouchRipple onClick={handleCopy} disabled={value === ''}>
+            <IconButton aria-label='Скопировать пароль' onClick={handleCopy} disabled={value === ''}>
               <ContentCopyIcon />
             </IconButton>
-            <IconButton disableTouchRipple onClick={handleGenerate} disabled={isConfigurationDisabled}>
+            <IconButton onClick={handleGenerate} disabled={isConfigurationDisabled}>
               <CachedIcon color='primary'/>
             </IconButton>
           </Box>

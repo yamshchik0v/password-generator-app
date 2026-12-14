@@ -4,6 +4,7 @@ import PaperSection from '../../components/Paper/PaperSection'
 import Box from '@mui/material/Box'
 import GenerateBar from './bar/GenerateBar'
 import PasswordGuide from './guide/PasswordGuide'
+import PasswordAssessment from './assessment/PasswordAssessment'
 import GeneratorBenefits from './benefits/GeneratorBenefits'
 import styles from './generator.module.css'
 import { Copyright } from '../../components/UI/copyright/Copyright'
@@ -52,12 +53,15 @@ export const Generator = () => {
       <Box component='main' className={styles.columns}>
         <PaperSection label='Генератор паролей'>
           <GenerateBar password={password} onPasswordChange={handlePasswordChange} onGenerate={handleGenerate} />
-          <ConfigurationSection onLengthChange={scheduleGeneration} />
+          <ConfigurationSection onLengthChange={scheduleGeneration} onGenerate={handleGenerate} />
         </PaperSection>
-        <PaperSection component='aside' label='Рекомендации по паролям' scrollable>
-          <PasswordGuide password={password} generationConfiguration={generationConfiguration} />
+        <PaperSection component='aside' className={styles.assessment} label='Оценка пароля'>
+          <PasswordAssessment password={password} generationConfiguration={generationConfiguration} />
         </PaperSection>
-        <PaperSection className={styles.benefits} label='Преимущества генератора'>
+        <PaperSection className={styles.fullWidth} label='Гайд по паролям'>
+          <PasswordGuide />
+        </PaperSection>
+        <PaperSection className={styles.fullWidth} label='Преимущества генератора'>
           <GeneratorBenefits />
         </PaperSection>
       </Box>

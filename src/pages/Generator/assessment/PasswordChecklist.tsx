@@ -5,7 +5,7 @@ import { recommendedPasswordLength } from '../../../utils/password/passwordChara
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
 import HighlightOff from '@mui/icons-material/HighlightOff'
 import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked'
-import styles from './passwordGuide.module.css'
+import styles from './passwordChecklist.module.css'
 
 function RecommendationStatus({ passed }: { passed?: boolean }) {
   const status = passed === undefined ? 'Ожидает проверки' : passed ? 'Выполнено' : 'Не выполнено'
@@ -98,6 +98,14 @@ export default function PasswordChecklist({ assessment, length }: {
           ) : 'Не содержит простых шаблонов'}
         </Typography>
       </li>
+      {checks?.commonPassword && (
+        <li>
+          <RecommendationStatus passed={false} />
+          <Typography variant='body2'>
+            Пароль найден в списке распространённых паролей. Использовать его небезопасно.
+          </Typography>
+        </li>
+      )}
     </ul>
   )
 }
