@@ -9,6 +9,7 @@ const verdicts = {
   good: { label: 'Хороший', color: 'warning.main' },
   strong: { label: 'Надёжный', color: 'success.main' },
 }
+const entropyFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 })
 
 export default function PasswordGuide({ password, generationConfiguration }: {
   password: string
@@ -19,12 +20,25 @@ export default function PasswordGuide({ password, generationConfiguration }: {
 
   return (
     <>
-      <Typography variant='subtitle1' sx={{ mb: 1.5 }} aria-live='polite'>
+      <Typography variant='subtitle1' aria-live='polite'>
         Оценка пароля:{' '}
         <Box component='span' sx={{ color: verdict?.color ?? 'text.secondary', fontWeight: 600 }}>
           {verdict?.label ?? 'ожидает проверки'}
         </Box>
       </Typography>
+      {assessment && (
+        <Typography
+          component='p'
+          variant='caption'
+          color='text.secondary'
+          sx={{ mb: 1.5 }}
+          title={generationConfiguration
+            ? 'Консервативная оценка случайности по настройкам генерации'
+            : 'Теоретическая оценка при равномерном случайном выборе из обнаруженных групп символов'}
+        >
+          Энтропия: {entropyFormat.format(assessment.entropyBits)} бит
+        </Typography>
+      )}
       <PasswordChecklist assessment={assessment} length={password.length} />
 
       {assessment?.checks.commonPassword && (

@@ -22,6 +22,33 @@ describe('assessPassword', () => {
     expect(assessPassword('kA6#n9Z!')?.verdict).toBe('good')
   })
 
+  it('keeps the patterns visible and rates a long password with a varied remainder as good', () => {
+    expect(assessPassword('asd123.Askx#321')).toMatchObject({
+      patterns: ['asd', '123', '321'],
+      verdict: 'good',
+    })
+  })
+
+  it.each([
+    'asd123.kQ#89', 'qwertyqwerty#9', 'qwerty12345abcdeFG',
+  ])('rates %j as weak when patterns leave too little variety', (password) => {
+    expect(assessPassword(password)?.verdict).toBe('weak')
+  })
+
+  it('estimates entropy from known generation groups or observed groups for manual input', () => {
+    const digits = '5082947603158274'
+    expect(assessPassword(digits, { ...digitsOnly, upperLetters: true })?.entropyBits)
+      .toBeCloseTo(16 * Math.log2(20))
+    expect(assessPassword(digits)?.entropyBits).toBeCloseTo(16 * Math.log2(10))
+  })
+
+  it('rates a calendar date or a simple year suffix as weak, but ignores an incidental year', () => {
+    expect(assessPassword('12.04.1998!')?.verdict).toBe('weak')
+    expect(assessPassword('Ab040199!')).toMatchObject({ patterns: ['040199'], verdict: 'weak' })
+    expect(assessPassword('Anna1998!')?.verdict).toBe('weak')
+    expect(assessPassword('Q#x1998!mV7e&k2g')?.verdict).toBe('good')
+  })
+
   it('rates 16 random digits as good and 20 random digits as strong', () => {
     const digits = '50829476031582740963'
     expect(assessPassword(digits.slice(0, 16), digitsOnly)?.verdict).toBe('good')

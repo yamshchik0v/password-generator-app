@@ -1,4 +1,5 @@
 import { passwordCharacters } from './passwordCharacters'
+import { findDatePatterns, findYearWithSimplePrefix } from './findDatePatterns'
 
 const minimumPatternLength = 3
 const keyboardRows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
@@ -55,25 +56,40 @@ function findRepeats(password: string): PatternRange[] {
   return ranges
 }
 
-export function findPasswordPatterns(password: string): string[] {
+export function analyzePasswordPatterns(password: string) {
   const normalized = password.toLowerCase()
   const ranges = [
     ...findSequences(normalized, orderedAlphabetRows, minimumPatternLength),
     ...findSequences(normalized, shortSequenceRows, 3),
     ...findRepeats(normalized),
+    ...findDatePatterns(password),
   ]
+  const contextualYear = findYearWithSimplePrefix(password)
+  if (contextualYear) {
+    const start = password.indexOf(contextualYear)
+    ranges.push({ start, end: start + contextualYear.length })
+  }
   const dominantLength = Math.max(minimumPatternLength, Math.ceil(password.length / 2))
 
   ranges.sort((first, second) => first.start - second.start || second.end - first.end)
   const patterns = new Set<string>()
+  const uncoveredParts: string[] = []
   let coveredLength = 0
   let lastEnd = 0
   for (const { start, end } of ranges) {
     if (end <= lastEnd) continue
     // Count each password position once, even when two patterns overlap.
+    if (start > lastEnd) uncoveredParts.push(password.slice(lastEnd, start))
     coveredLength += end - Math.max(start, lastEnd)
     patterns.add(password.slice(start, end))
     lastEnd = end
   }
-  return coveredLength >= dominantLength ? [...patterns] : []
+  if (!contextualYear && coveredLength < dominantLength) return { patterns: [], uncovered: password }
+
+  uncoveredParts.push(password.slice(lastEnd))
+  return { patterns: [...patterns], uncovered: uncoveredParts.join('') }
+}
+
+export function findPasswordPatterns(password: string): string[] {
+  return analyzePasswordPatterns(password).patterns
 }

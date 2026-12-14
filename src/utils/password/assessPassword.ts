@@ -1,10 +1,19 @@
 import { checkPasswordComposition } from './checkPasswordComposition'
-import { findPasswordPatterns } from './findPasswordPatterns'
-import { getEnabledCharacterGroups } from './passwordCharacters'
+import { analyzePasswordPatterns } from './findPasswordPatterns'
+import { getEnabledCharacterGroups, passwordCharacters } from './passwordCharacters'
 import type { pwConfiguration } from './types'
 
 const minimumLengthForGood = 8
 const minimumRandomBitsForStrong = 60
+const minLengthForPatternException = 13
+const minUncoveredLength = 5
+
+function getObservedAlphabet(value: string) {
+  const characters = new Set(value)
+  return Object.values(passwordCharacters).filter((group) =>
+    [...group].some((character) => characters.has(character)),
+  )
+}
 
 function getMinimumRandomBits(length: number, configuration: pwConfiguration): number {
   const groups = getEnabledCharacterGroups(configuration)
@@ -19,11 +28,18 @@ export function assessPassword(password: string, generationConfiguration: pwConf
   const checks = checkPasswordComposition(password)
   if (!checks) return null
 
-  const patterns = findPasswordPatterns(password)
-  const isWeak = password.length < minimumLengthForGood || checks.commonPassword || patterns.length > 0
-  const isStrong = checks.length && generationConfiguration !== null &&
-    getMinimumRandomBits(password.length, generationConfiguration) >= minimumRandomBitsForStrong
+  const { patterns, uncovered } = analyzePasswordPatterns(password)
+  const canKeepGoodVerdict = password.length >= minLengthForPatternException &&
+    uncovered.length >= minUncoveredLength && getObservedAlphabet(uncovered).length >= 2
+  const isWeak = password.length < minimumLengthForGood || checks.commonPassword ||
+    (patterns.length > 0 && !canKeepGoodVerdict)
+
+  const entropyBits = generationConfiguration
+    ? getMinimumRandomBits(password.length, generationConfiguration)
+    : password.length * Math.log2(Math.max(1, getObservedAlphabet(password).join('').length))
+  const isStrong = checks.length && generationConfiguration !== null && patterns.length === 0 &&
+    entropyBits >= minimumRandomBitsForStrong
   const verdict = isWeak ? 'weak' : isStrong ? 'strong' : 'good'
 
-  return { checks, patterns, verdict } as const
+  return { checks, patterns, verdict, entropyBits } as const
 }

@@ -70,6 +70,28 @@ describe('findPasswordPatterns', () => {
   })
 
   it.each([
+    '12.04.1998', '12/04/1998', '1998_04_12', '12041998', '19980412', '29.02.2000', '040199', '290200',
+  ])('recognizes the valid date %j', (date) => {
+    expect(findPasswordPatterns(date + '!')).toEqual([date])
+  })
+
+  it.each([
+    '31.04.1987', '29.02.1999', '31/04/1987', '31041987', '72120419987', 'Q#x1998!mV7e&k2g',
+    '310487', '290299', '7040199', 'Q#x040199!mV7e&k2g',
+  ])('does not treat %j as a date or a simple year pattern', (password) => {
+    expect(findPasswordPatterns(password)).toEqual([])
+  })
+
+  it.each(['1998', 'Petrov_1998!', 'Anna1998!'])('reports the year in the simple pattern %j', (password) => {
+    expect(findPasswordPatterns(password)).toEqual(['1998'])
+  })
+
+  it('reports the date without treating the adjacent name as a pattern', () => {
+    expect(findPasswordPatterns('AlEx04.01.1999')).toEqual(['04.01.1999'])
+    expect(findPasswordPatterns('Alexander!')).toEqual([])
+  })
+
+  it.each([
     '', 'ab', '12', 'z#9Kqwerty8N!2mV@', 'z#9Kaaa8N!2mV@', '1!abcde!2345V@7#K29Xz',
   ])('ignores short or minor patterns in %j', (password) => {
     expect(findPasswordPatterns(password)).toEqual([])
