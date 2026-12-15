@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import PasswordInput from './PasswordInput'
 import Box from '@mui/material/Box'
 import styles from './generateBar.module.css'
@@ -10,23 +9,10 @@ interface GenerateBarProps {
 }
 
 const GenerateBar = ({ password, onPasswordChange, onGenerate }: GenerateBarProps) => {
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    const handleUserKeyDown = (e: KeyboardEvent) => {
-      const active = document.activeElement as HTMLElement | null
-      if (active && (active.tagName === 'INPUT' || active.isContentEditable)) return
-      if (!e.ctrlKey && !e.altKey && !e.metaKey) inputRef.current?.focus()
-    }
-    window.addEventListener('keydown', handleUserKeyDown)
-    return () => window.removeEventListener('keydown', handleUserKeyDown)
-  }, [])
-
   return (
     <Box className={styles.container}>
       <PasswordInput
-        inputRef={inputRef}
-        onChange={(event) => onPasswordChange(event.target.value)}
+        onChange={onPasswordChange}
         value={password}
         className={styles.textField}
         handleGenerate={onGenerate}

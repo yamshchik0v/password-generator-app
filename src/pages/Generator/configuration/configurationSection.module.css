@@ -1,7 +1,7 @@
 .container {
   width: 100%;
-  margin: 1rem 0;
-  padding: .3rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0 .3rem .3rem;
 }
 
 .configurationContainer {
@@ -18,7 +18,7 @@
 }
 
 .sliderBox {
-  margin: 1rem 0;
+  margin: 0 0 1rem;
   width: 100%;
   display: flex;
   gap: 1rem;

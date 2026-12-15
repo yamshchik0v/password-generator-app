@@ -6,6 +6,19 @@ describe('assessPassword', () => {
     expect(assessPassword('')).toBeNull()
   })
 
+  it('updates the verdict when an exact match is available in the extended list', () => {
+    const password = 'mN7!Z2@gL5#vR8tQ'
+    const extendedList = new Set([password.toLowerCase()])
+
+    expect(assessPassword(password)?.verdict).toBe('strong')
+    expect(assessPassword(password, extendedList)).toMatchObject({
+      checks: { commonPassword: true },
+      verdict: 'weak',
+    })
+    expect(assessPassword(password + '!', extendedList)?.checks.commonPassword).toBe(false)
+    expect(assessPassword('PASSWORD123!', extendedList)?.checks.commonPassword).toBe(true)
+  })
+
   it.each(['aB7!', 'Password123!', '0000000000000001', 'zxcvbnasdqwerty'])('rates %j as weak', (password) => {
     expect(assessPassword(password)?.verdict).toBe('weak')
   })

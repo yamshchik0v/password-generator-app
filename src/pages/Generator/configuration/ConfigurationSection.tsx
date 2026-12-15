@@ -58,16 +58,29 @@ const ConfigurationSection = ({ onLengthChange, onGenerate }: {
     setLocalValue(e.target.value === '' ? '' : +e.target.value)
   }, [])
 
-  function handleBlur(event: React.FocusEvent<HTMLInputElement>) {
-    const enteredLength = event.target.valueAsNumber
+  function applyEnteredLength(enteredLength: number) {
     const roundedLength = Number.isFinite(enteredLength) ? Math.round(enteredLength) : sliderLength.min
     applyLength(Math.min(sliderLength.max, Math.max(sliderLength.min, roundedLength)))
+  }
+
+  function handleLengthKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+
+    event.preventDefault()
+    if (!event.repeat) applyEnteredLength(event.currentTarget.valueAsNumber)
   }
 
   function handleSwitch(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, checked } = event.target
     dispatch(updateConfiguration({ ...configuration, [name]: checked }))
     onGenerate()
+  }
+
+  function handleCheckboxKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Enter') return
+
+    event.preventDefault()
+    if (!event.repeat) event.currentTarget.click()
   }
 
   function handleEnableButton() {
@@ -92,12 +105,13 @@ const ConfigurationSection = ({ onLengthChange, onGenerate }: {
         <Box className={styles.sliderBox}>
           <TextField
             onChange={handlerTextFieldLength}
-            onBlur={handleBlur}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
-                event.preventDefault()
-                event.target.blur()
-              }
+            onBlur={(event: React.FocusEvent<HTMLInputElement>) => applyEnteredLength(event.target.valueAsNumber)}
+            slotProps={{
+              htmlInput: {
+                'aria-label': 'Длина пароля',
+                'aria-keyshortcuts': 'Enter',
+                onKeyDown: handleLengthKeyDown,
+              },
             }}
             value={localValue}
             type='number'
@@ -114,7 +128,14 @@ const ConfigurationSection = ({ onLengthChange, onGenerate }: {
           {characterOptions.map(({ key, label, tooltip }) => (
             <Tooltip key={key} title={tooltip} placement='bottom' followCursor>
               <FormControlLabel
-                control={<Checkbox checked={configuration[key]} onChange={handleSwitch} name={key} />}
+                control={
+                  <Checkbox
+                    checked={configuration[key]}
+                    onChange={handleSwitch}
+                    name={key}
+                    inputProps={{ 'aria-keyshortcuts': 'Enter', onKeyDown: handleCheckboxKeyDown }}
+                  />
+                }
                 label={label}
                 className={styles.configuration}
               />

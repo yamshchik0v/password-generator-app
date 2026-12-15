@@ -1,5 +1,7 @@
 import { createTheme } from '@mui/material'
 
+const tooltipBackground = '#292929'
+
 export const lightTheme = createTheme({
   palette: {
     mode: 'light',
@@ -19,5 +21,13 @@ export const lightTheme = createTheme({
     },
   },
   typography: {
+  },
+  components: {
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: { backgroundColor: tooltipBackground, color: '#ffffff' },
+        arrow: { color: tooltipBackground },
+      },
+    },
   },
 })

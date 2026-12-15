@@ -15,8 +15,8 @@ function getObservedAlphabet(value: string) {
   )
 }
 
-export function assessPassword(password: string) {
-  const checks = checkPasswordComposition(password)
+export function assessPassword(password: string, extendedList?: ReadonlySet<string>) {
+  const checks = checkPasswordComposition(password, extendedList)
   if (!checks) return null
 
   const { patterns, uncovered } = analyzePasswordPatterns(password)

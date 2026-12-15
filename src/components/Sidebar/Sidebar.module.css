@@ -1,10 +1,47 @@
 .aside {
+  --control-size: 2.75rem;
+  --control-inset: clamp(0.75rem, 3vw, 2rem);
+
   position: fixed;
-  right: 2rem;
-  bottom: 2rem;
+  right: var(--control-inset);
+  bottom: var(--control-inset);
   z-index: 5;
-  border-radius: 50% !important;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
-.copyButton {
-  padding: 0.5rem;
+
+.action,
+.shortcuts {
+  height: var(--control-size);
+}
+
+.action {
+  display: grid;
+  width: var(--control-size);
+}
+
+.action > button {
+  padding: 0;
+}
+
+.shortcuts {
+  position: fixed;
+  left: var(--control-inset);
+  bottom: var(--control-inset);
+  display: grid;
+  grid-template-columns: max-content max-content;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  text-align: center;
+}
+
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .shortcuts {
+    display: none;
+  }
 }

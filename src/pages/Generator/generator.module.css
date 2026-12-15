@@ -3,7 +3,7 @@
   display: grid;
   grid-template-rows: 1fr auto;
   justify-items: center;
-  padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 1rem;
+  padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) calc(3rem + clamp(0.75rem, 3vw, 2rem));
 }
 
 .columns {

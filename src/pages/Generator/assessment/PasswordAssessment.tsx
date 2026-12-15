@@ -3,6 +3,7 @@ import { Box, IconButton, Paper, Tooltip, Typography } from '@mui/material'
 import { assessPassword } from '../../../utils/password/assessPassword'
 import { formatBruteForceTime } from '../../../utils/password/estimateBruteForceTime'
 import PasswordChecklist from './PasswordChecklist'
+import { useExtendedPasswordList } from './useExtendedPasswordList'
 
 const verdicts = {
   weak: { label: 'Слабый', color: 'error.main' },
@@ -30,7 +31,8 @@ function MetricLabel({ label, explanation }: { label: string; explanation: strin
 }
 
 export default function PasswordAssessment({ password }: { password: string }) {
-  const assessment = assessPassword(password)
+  const dictionary = useExtendedPasswordList()
+  const assessment = assessPassword(password, dictionary.passwords)
   const verdict = assessment ? verdicts[assessment.verdict] : null
 
   return (
@@ -42,6 +44,13 @@ export default function PasswordAssessment({ password }: { password: string }) {
         </Box>
       </Typography>
       <PasswordChecklist assessment={assessment} length={password.length} />
+      {assessment && dictionary.status !== 'ready' && (
+        <Typography component='p' variant='caption' color='text.secondary' role='status' sx={{ mb: 1 }}>
+          {dictionary.status === 'loading'
+            ? 'Расширенный словарь загружается…'
+            : 'Расширенный словарь недоступен. Используется короткий список.'}
+        </Typography>
+      )}
       {assessment && (
         <Paper
           component='section'

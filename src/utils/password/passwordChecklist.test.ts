@@ -37,6 +37,11 @@ describe('checkPasswordComposition', () => {
     })
     expect(checkPasswordComposition('PASSWORD123!x')?.commonPassword).toBe(false)
   })
+
+  it.each(['P@SSW0RD', 'Welcome123', 'parol123'])('flags the newly listed password %j as a full match', (password) => {
+    expect(checkPasswordComposition(password)?.commonPassword).toBe(true)
+    expect(checkPasswordComposition(`z#${password}7`)?.commonPassword).toBe(false)
+  })
 })
 
 describe('findPasswordPatterns', () => {
