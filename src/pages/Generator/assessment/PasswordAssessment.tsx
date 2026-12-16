@@ -16,7 +16,7 @@ function MetricLabel({ label, explanation }: { label: string; explanation: strin
   return (
     <Typography
       component='dt'
-      variant='caption'
+      variant='body1'
       color='text.secondary'
       sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}
     >
@@ -58,7 +58,7 @@ export default function PasswordAssessment({ password }: { password: string }) {
           aria-labelledby='password-brute-force-title'
           sx={{ mt: 'auto', p: 1.5, bgcolor: 'action.hover' }}
         >
-          <Typography id='password-brute-force-title' component='h2' variant='body2' fontWeight={600}>
+          <Typography id='password-brute-force-title' component='h2' variant='body1' fontWeight={600}>
             Теоретический расчёт перебора
           </Typography>
           <Box

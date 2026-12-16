@@ -34,64 +34,7 @@
   overflow-wrap: anywhere;
 }
 
-.sectionTitle:global(.MuiTypography-root) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-}
-
-.contacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.mail {
-  --service-color: #c5221f;
-  --service-bg: #fff;
-}
-
-.telegram {
-  --service-color: #fff;
-  --service-bg: #168ac0;
-}
-
-.github {
-  --service-color: #fff;
-  --service-bg: #111;
-}
-
-.link:global(.MuiIconButton-root) {
-  color: var(--help-link-color);
-  border: 1px solid currentColor;
-  border-radius: var(--help-link-radius);
-  background-color: var(--help-link-bg);
-  transition: var(--help-link-transition);
-}
-
-.link:global(.MuiIconButton-root):is(:hover, :active),
-.link:global(.MuiIconButton-root.Mui-focusVisible) {
-  color: var(--service-color);
-  background-color: var(--service-bg);
-}
-
-.link:global(.Mui-focusVisible) {
-  outline: 2px solid var(--help-focus-color);
-  outline-offset: 2px;
-}
-
-.link:active {
-  transform: scale(0.94);
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / 18%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .link:global(.MuiIconButton-root) {
-    transition: none;
-  }
-
-  .link:active {
-    transform: none;
-  }
+.content .copyright {
+  --copyright-opacity: 1;
+  margin-top: 2rem;
 }

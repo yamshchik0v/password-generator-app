@@ -1,51 +1,23 @@
-import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
-import MailIcon from '@mui/icons-material/Mail'
-import TelegramIcon from '@mui/icons-material/Telegram'
-import Link from '@mui/material/Link'
+import type { BoxProps } from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import { authorLinks } from '../../../app/links'
+import ServiceLink from '../links/ServiceLink'
+import styles from './Copyright.module.css'
 
-interface CopyrightProps {
-  sx?: React.CSSProperties
-}
-export const Copyright = ({ sx }: CopyrightProps) => {
+type CopyrightProps = Pick<BoxProps, 'component' | 'className' | 'sx'>
+
+const Copyright = ({ component = 'div', className, sx }: CopyrightProps) => {
   return (
-    <Box
-      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '.5rem', marginTop: '2rem', ...sx }}
-    >
-      <Typography
-        variant='body2'
-        component='footer'
-        sx={{
-          fontSize: '.7rem',
-          fontFamily: "'Courier New', Courier, monospace",
-          fontWeight: 600,
-          opacity: 0.3,
-        }}
-      >
+    <Box component={component} className={className ? `${styles.container} ${className}` : styles.container} sx={sx}>
+      <Typography variant='body2' className={styles.label}>
         Author: Aleks Yamshchikov 2025
       </Typography>
-      <Link href='mailto:sashayamschik0v@gmail.com' target='_blank' rel='noopener noreferrer'>
-        <MailIcon
-          sx={{
-            opacity: 0.3,
-            fontSize: '.8rem',
-            cursor: 'pointer',
-            transition: 'opacity 0.3s',
-            '&:hover': { opacity: 0.5 },
-          }}
-        />
-      </Link>
-      <Link href='https://t.me/sashayamshchik0v' target='_blank' rel='noopener noreferrer'>
-        <TelegramIcon
-          sx={{
-            opacity: 0.3,
-            fontSize: '.9rem',
-            cursor: 'pointer',
-            transition: 'opacity 0.3s, color 0.3s',
-            '&:hover': { opacity: 1, color: '#27B0EE' },
-          }}
-        />
-      </Link>
+      {authorLinks.map(link => (
+        <ServiceLink key={link.href} link={link} compact />
+      ))}
     </Box>
   )
 }
+
+export default Copyright

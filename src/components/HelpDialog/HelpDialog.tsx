@@ -1,8 +1,5 @@
 import AutoAwesomeOutlined from '@mui/icons-material/AutoAwesomeOutlined'
-import GitHub from '@mui/icons-material/GitHub'
-import MailOutline from '@mui/icons-material/MailOutline'
 import ShieldOutlined from '@mui/icons-material/ShieldOutlined'
-import Telegram from '@mui/icons-material/Telegram'
 import {
   Box,
   Button,
@@ -17,10 +14,12 @@ import {
 import { alpha } from '@mui/material/styles'
 import { passwordCharacters, recommendedPasswordLength } from '../../utils/password/passwordCharacters'
 import { passwordShortcuts } from '../../utils/password/passwordShortcuts'
+import Copyright from '../UI/copyright/Copyright'
 import KeyboardKey from '../UI/keyboard/KeyboardKey'
 import KeyboardShortcut from '../UI/keyboard/KeyboardShortcut'
-import HelpSection from './HelpSection'
-import HelpLink from './HelpLink'
+import InformationSection from '../UI/sections/InformationSection'
+import ServiceLink from '../UI/links/ServiceLink'
+import { passwordDictionaryLink } from '../../app/links'
 import styles from './HelpDialog.module.css'
 
 const characterGroups = [
@@ -44,14 +43,6 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
           className: styles.paper,
           sx: theme => ({
             '--help-bar-bg': alpha(theme.palette.common.black, theme.palette.mode === 'dark' ? 0.18 : 0.07),
-            '--help-link-color': theme.palette.text.secondary,
-            '--help-link-bg': theme.palette.action.hover,
-            '--help-link-radius': `${theme.shape.borderRadius * 1.5}px`,
-            '--help-focus-color': theme.palette.primary.main,
-            '--help-link-transition': theme.transitions.create(
-              ['color', 'background-color', 'border-color', 'transform', 'box-shadow'],
-              { duration: theme.transitions.duration.shortest }
-            ),
           }),
         },
       }}
@@ -62,15 +53,18 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
       <DialogContent dividers tabIndex={0} className={styles.content}>
         <Stack spacing={2.25} divider={<Divider flexItem />}>
           <Typography variant='body2'>
-            Приложение помогает быстро создать пароль, проверить его надёжность и понять, что влияет на оценку. Оно
-            предназначено для повседневных задач пользователей и системных администраторов.
+            Приложение объединяет две задачи в одном окне: создаёт случайный пароль под нужные требования и оценивает
+            сгенерированный или введенный пароль на надёжность.
           </Typography>
 
-          <HelpSection title='Генерация и допустимые символы' icon={<AutoAwesomeOutlined color='primary' />}>
+          <InformationSection title='Генерация и допустимые символы' icon={<AutoAwesomeOutlined color='primary' />}>
             <Typography variant='body2'>
               Задайте длину и включите нужные группы. Для каждой позиции приложение случайно выбирает одну из включённых
               групп, затем символ внутри неё. Случайные числа предоставляет браузер через{' '}
               <code>crypto.getRandomValues()</code>.
+            </Typography>
+            <Typography component='h3' variant='subtitle1' fontWeight={600}>
+              Используемый алфавит:
             </Typography>
             <Stack component='dl' spacing={0.5} className={styles.characterList}>
               {characterGroups.map(({ label, symbols }) => (
@@ -85,13 +79,12 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
               ))}
             </Stack>
             <Typography variant='body2'>
-              Этот алфавит применяется и при ручном вводе, и при вставке. Поле отклоняет кириллицу, пробелы и другие
-              символы вне набора. Латиница подходит для сервисов, которые ограничивают использование кириллицы в
-              паролях.
+              Этот алфавит применяется при ручном вводе и вставке. Поле отклоняет кириллицу, пробелы и другие символы
+              вне набора.
             </Typography>
-          </HelpSection>
+          </InformationSection>
 
-          <HelpSection title='Локальная проверка' icon={<ShieldOutlined color='primary' />}>
+          <InformationSection title='Локальная проверка' icon={<ShieldOutlined color='primary' />}>
             <Typography variant='body2'>
               Генерация и оценка выполняются в браузере. Пароли не отправляются на сервер и не сохраняются в истории.
               Браузер запоминает длину, выбранные группы и тему.
@@ -106,16 +99,11 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
               записями после очистки. Когда он готов, приложение перепроверяет пароль в поле.
             </Typography>
             <Box>
-              <HelpLink
-                href='https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt'
-                label='Исходный список NCSC на GitHub'
-                icon={<GitHub fontSize='small' />}
-                service='github'
-              />
+              <ServiceLink link={passwordDictionaryLink} />
             </Box>
-          </HelpSection>
+          </InformationSection>
 
-          <HelpSection title='Энтропия и вердикт'>
+          <InformationSection title='Энтропия и вердикт'>
             <Typography variant='body2'>
               Энтропия в карточке — оценка случайности в битах при равновероятном выборе символов. Приложение умножает
               длину пароля на <code>log₂(A)</code>, где <code>A</code> — суммарный размер групп, представленных в
@@ -126,9 +114,9 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
               этой модели и отсутствие обнаруженных шаблонов и совпадений со списком. Пароль из 16 цифр без выявленных
               шаблонов получит оценку «Хороший».
             </Typography>
-          </HelpSection>
+          </InformationSection>
 
-          <HelpSection title='Как рассчитывается время перебора'>
+          <InformationSection title='Как рассчитывается время перебора'>
             <Typography variant='body2'>
               При длине <code>L</code> и алфавите из <code>A</code> символов модель даёт <code>Aᴸ</code> вариантов.
               Приложение делит половину этого числа на условную скорость в 1 трлн попыток в секунду и показывает среднее
@@ -138,48 +126,27 @@ export default function HelpDialog({ open, onClose }: { open: boolean; onClose: 
               Расчёт предполагает равновероятный выбор символов и перебор без учёта шаблонов. Реальное время зависит от
               того, как сервис хранит пароли, ограничивает ли он попытки входа и насколько предсказуем сам пароль.
             </Typography>
-          </HelpSection>
+          </InformationSection>
 
-          <HelpSection title='Горячие клавиши'>
+          <InformationSection title='Горячие клавиши'>
             {Object.entries(passwordShortcuts).map(([action, { keys, description }]) => (
               <Typography key={action} variant='body2'>
                 <KeyboardShortcut keys={keys} /> — {description}.
               </Typography>
             ))}
             <Typography variant='body2'>
-              Нажимайте <KeyboardKey>Tab</KeyboardKey>, чтобы перейти к нужному элементу. Затем нажмите{' '}
-              <KeyboardKey>Enter</KeyboardKey>: на кнопке он выполняет действие, на флажке переключает настройку, в поле
-              длины подтверждает значение, а в поле пароля создаёт новый пароль.
+              Перемещайтесь между элементами с помощью <KeyboardKey>Tab</KeyboardKey>. Нажмите{' '}
+              <KeyboardKey>Enter</KeyboardKey>, чтобы активировать кнопку или ссылку, переключить флажок либо
+              подтвердить длину пароля. В поле пароля <KeyboardKey>Enter</KeyboardKey> создаёт новый пароль. Хоткеи
+              генерации и копирования работают при любом фокусе.
             </Typography>
             <Typography variant='body2'>
               В основном окне нажатие допустимого символа переводит фокус в поле пароля и добавляет этот символ. При
               редактировании другого поля ввод остаётся в нём.
             </Typography>
-          </HelpSection>
+          </InformationSection>
 
-          <HelpSection title='Автор'>
-            <Typography variant='body2'>Алесандр Ямщиков</Typography>
-            <Box className={styles.contacts}>
-              <HelpLink
-                href='mailto:sashayamschik0v@gmail.com'
-                label='Написать автору'
-                icon={<MailOutline fontSize='small' />}
-                service='mail'
-              />
-              <HelpLink
-                href='https://t.me/sashayamshchik0v'
-                label='Telegram автора'
-                icon={<Telegram fontSize='small' />}
-                service='telegram'
-              />
-              <HelpLink
-                href='https://github.com/yamshchik0v'
-                label='GitHub автора'
-                icon={<GitHub fontSize='small' />}
-                service='github'
-              />
-            </Box>
-          </HelpSection>
+          <Copyright className={styles.copyright} />
         </Stack>
       </DialogContent>
       <DialogActions className={styles.bar}>

@@ -1,0 +1,15 @@
+:where(.container) {
+  --service-link-opacity: var(--copyright-opacity, 0.3);
+
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 0.5rem;
+}
+
+.label:global(.MuiTypography-root) {
+  font-size: 0.7rem;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 600;
+  opacity: var(--copyright-opacity, 0.3);
+}

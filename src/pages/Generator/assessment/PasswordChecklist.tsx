@@ -63,7 +63,7 @@ export default function PasswordChecklist({ assessment, length }: {
     <ul className={styles.recommendations}>
       <li>
         <RecommendationStatus passed={checks?.length} />
-        <Typography variant='body2'>
+        <Typography variant='body1'>
           Не менее {recommendedPasswordLength} символов
           {assessment && (
             <>
@@ -75,7 +75,7 @@ export default function PasswordChecklist({ assessment, length }: {
       </li>
       <li>
         <RecommendationStatus passed={hasAllCharacterTypes} />
-        <Typography variant='body2'>
+        <Typography variant='body1'>
           Есть <CharacterLabel label='малые' present={checks?.lowerLetters} />,{' '}
           <CharacterLabel label='заглавные' present={checks?.upperLetters} /> буквы,{' '}
           <CharacterLabel label='цифры' present={checks?.digits} />,{' '}
@@ -84,7 +84,7 @@ export default function PasswordChecklist({ assessment, length }: {
       </li>
       <li>
         <RecommendationStatus passed={assessment ? assessment.patterns.length === 0 : undefined} />
-        <Typography variant='body2'>
+        <Typography variant='body1'>
           {assessment && assessment.patterns.length > 0 ? (
             <>
               Обнаружены шаблоны:{' '}
@@ -101,7 +101,7 @@ export default function PasswordChecklist({ assessment, length }: {
       {checks?.commonPassword && (
         <li>
           <RecommendationStatus passed={false} />
-          <Typography variant='body2'>
+          <Typography variant='body1'>
             Пароль найден в списке распространённых паролей. Использовать его небезопасно.
           </Typography>
         </li>

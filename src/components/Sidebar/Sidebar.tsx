@@ -1,50 +1,71 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import styles from './Sidebar.module.css'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { toggleTheme } from '../../features/themeSlice'
 import type { RootState } from '../../app/store'
 import Paper from '@mui/material/Paper'
 import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
+import type { TooltipProps } from '@mui/material/Tooltip'
 import DarkMode from '@mui/icons-material/DarkMode'
 import HelpOutline from '@mui/icons-material/HelpOutline'
 import LightMode from '@mui/icons-material/LightMode'
-import { passwordShortcuts } from '../../utils/password/passwordShortcuts'
-import KeyboardShortcut from '../UI/keyboard/KeyboardShortcut'
+import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined'
 import HelpDialog from '../HelpDialog/HelpDialog'
+import PasswordRecommendationsDialog from '../PasswordRecommendationsDialog/PasswordRecommendationsDialog'
+
+const tooltipSlotProps: TooltipProps['slotProps'] = {
+  popper: { popperOptions: { strategy: 'fixed' } },
+}
 
 const Sidebar = () => {
   const dispatch = useAppDispatch()
-  const [helpOpen, setHelpOpen] = useState(false)
+  const [activeDialog, setActiveDialog] = useState<'help' | 'recommendations' | null>(null)
   const handlerThemeSwitch = () => {
     dispatch(toggleTheme())
   }
-  const theme = useAppSelector((state: RootState) => state.theme)
+  const isDark = useAppSelector((state: RootState) => state.theme.mode === 'dark')
   return (
     <aside className={styles.aside} aria-label='Справка и настройки приложения'>
-      <Paper className={styles.shortcuts} id='password-shortcuts' role='group' aria-label='Горячие клавиши'>
-        {[passwordShortcuts.generate, passwordShortcuts.copy].map(({ keys, label }) => (
-          <Fragment key={label}>
-            <KeyboardShortcut keys={keys} />
-            <span>{label}</span>
-          </Fragment>
-        ))}
-      </Paper>
-      <Paper className={styles.action} sx={{ borderRadius: '50%' }}>
-        <IconButton
-          aria-label='Справка по приложению'
-          aria-haspopup='dialog'
-          onClick={() => setHelpOpen(true)}
-          color='inherit'
+      <Paper className={`${styles.action} ${styles.themeAction}`}>
+        <Tooltip
+          title={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
+          placement='top-end'
+          slotProps={tooltipSlotProps}
+          describeChild
+          arrow
         >
-          <HelpOutline />
-        </IconButton>
+          <IconButton aria-label='Переключить тему' onClick={handlerThemeSwitch} color='inherit'>
+            {isDark ? <LightMode /> : <DarkMode />}
+          </IconButton>
+        </Tooltip>
       </Paper>
-      <Paper className={styles.action} sx={{ borderRadius: '50%' }}>
-        <IconButton aria-label='Переключить тему' onClick={handlerThemeSwitch} color='inherit'>
-          {theme.mode === 'dark' ? <LightMode /> : <DarkMode />}
-        </IconButton>
+      <Paper className={styles.action}>
+        <Tooltip title='Рекомендации по паролям' placement='top-end' slotProps={tooltipSlotProps} arrow>
+          <IconButton
+            aria-label='Рекомендации по паролям'
+            aria-haspopup='dialog'
+            onClick={() => setActiveDialog('recommendations')}
+            color='inherit'
+          >
+            <MenuBookOutlined />
+          </IconButton>
+        </Tooltip>
       </Paper>
-      <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <Paper className={styles.action}>
+        <Tooltip title='Справка по приложению' placement='top-end' slotProps={tooltipSlotProps} arrow>
+          <IconButton
+            aria-label='Справка по приложению'
+            aria-haspopup='dialog'
+            onClick={() => setActiveDialog('help')}
+            color='inherit'
+          >
+            <HelpOutline />
+          </IconButton>
+        </Tooltip>
+      </Paper>
+      <PasswordRecommendationsDialog open={activeDialog === 'recommendations'} onClose={() => setActiveDialog(null)} />
+      <HelpDialog open={activeDialog === 'help'} onClose={() => setActiveDialog(null)} />
     </aside>
   )
 }

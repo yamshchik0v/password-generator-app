@@ -73,9 +73,6 @@ const PasswordInput = ({ onChange, value, className, handleGenerate }: PasswordI
     function handleKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
 
-      const target = event.target
-      if (target instanceof HTMLElement && target.closest('[role=dialog]')) return
-
       if (event.key === ' ') {
         event.preventDefault()
         if (event.repeat) return
@@ -90,8 +87,9 @@ const PasswordInput = ({ onChange, value, className, handleGenerate }: PasswordI
 
       if (event.key.length !== 1) return
 
+      const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable ||
-        target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select'))) return
+        target.closest('[role=dialog], input:not([type=checkbox]):not([type=radio]), textarea, select'))) return
 
       if (!hasOnlyPasswordCharacters(event.key)) {
         event.preventDefault()

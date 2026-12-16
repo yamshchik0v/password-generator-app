@@ -1,0 +1,10 @@
+.title:global(.MuiTypography-root) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.title > :global(.MuiSvgIcon-root) {
+  flex-shrink: 0;
+}
