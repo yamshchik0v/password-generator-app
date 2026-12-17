@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, ClipboardEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import type { ChangeEvent, ClipboardEvent, Dispatch, KeyboardEvent as ReactKeyboardEvent, SetStateAction } from 'react'
 import OutlinedInput from '@mui/material/OutlinedInput'
 import copyToClipboard from '../../../utils/copyToClipboard'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import CachedIcon from '@mui/icons-material/Cached'
-import { Box, IconButton, Snackbar, Tooltip } from '@mui/material'
+import { Box, IconButton, Tooltip } from '@mui/material'
 import KeyboardShortcut from '../../../components/UI/keyboard/KeyboardShortcut'
 import { selectIsAllSymbolsDisabled } from '../../../features/selectors'
 import { useAppSelector } from '../../../app/hooks'
@@ -19,6 +19,7 @@ interface PasswordInputProps {
   value: string
   className: string
   handleGenerate: () => void
+  setMessage: Dispatch<SetStateAction<string | null>>
 }
 
 function getPasswordFontSize(length: number): number {
@@ -28,15 +29,14 @@ function getPasswordFontSize(length: number): number {
   return 24 - ((clampedLength - 8) * 10) / 28
 }
 
-const PasswordInput = ({ onChange, value, className, handleGenerate }: PasswordInputProps) => {
-  const [message, setMessage] = useState<string | null>(null)
+const PasswordInput = ({ onChange, value, className, handleGenerate, setMessage }: PasswordInputProps) => {
   const inputRef = useRef<HTMLInputElement>(null)
   const isConfigurationDisabled: boolean = useAppSelector(selectIsAllSymbolsDisabled)
 
   const updatePassword = useCallback((nextValue: string) => {
     setMessage((current) => current === invalidCharactersMessage ? null : current)
     onChange(nextValue)
-  }, [onChange])
+  }, [onChange, setMessage])
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     if (!hasOnlyPasswordCharacters(event.target.value)) {
@@ -67,7 +67,7 @@ const PasswordInput = ({ onChange, value, className, handleGenerate }: PasswordI
     } catch {
       setMessage('Не удалось скопировать пароль')
     }
-  }, [value])
+  }, [setMessage, value])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -108,7 +108,7 @@ const PasswordInput = ({ onChange, value, className, handleGenerate }: PasswordI
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleCopy, handleGenerate, isConfigurationDisabled, updatePassword, value])
+  }, [handleCopy, handleGenerate, isConfigurationDisabled, setMessage, updatePassword, value])
 
   return (
     <Box
@@ -172,13 +172,6 @@ const PasswordInput = ({ onChange, value, className, handleGenerate }: PasswordI
           </Box>
         }
         color='primary'
-      />
-      <Snackbar
-        key={message}
-        open={message !== null}
-        autoHideDuration={3000}
-        onClose={() => setMessage(null)}
-        message={message}
       />
     </Box>
   )

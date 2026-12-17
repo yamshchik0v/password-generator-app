@@ -82,7 +82,7 @@ export default function PasswordChecklist({ assessment, length }: {
           <CharacterLabel label='символы' present={checks?.specialCharacters} />
         </Typography>
       </li>
-      <li>
+      <li className={styles.patternRow}>
         <RecommendationStatus passed={assessment ? assessment.patterns.length === 0 : undefined} />
         <Typography variant='body1'>
           {assessment && assessment.patterns.length > 0 ? (
@@ -98,14 +98,12 @@ export default function PasswordChecklist({ assessment, length }: {
           ) : 'Не содержит простых шаблонов'}
         </Typography>
       </li>
-      {checks?.commonPassword && (
-        <li>
-          <RecommendationStatus passed={false} />
-          <Typography variant='body1'>
-            Пароль найден в списке распространённых паролей. Использовать его небезопасно.
-          </Typography>
-        </li>
-      )}
+      <li aria-hidden={!checks?.commonPassword}>
+        <RecommendationStatus passed={false} />
+        <Typography variant='body1'>
+          Пароль найден в списке распространённых паролей. Использовать его небезопасно.
+        </Typography>
+      </li>
     </ul>
   )
 }

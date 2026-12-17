@@ -28,7 +28,7 @@ a:hover {
 body {
   margin: 0;
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: 0;
   /* overflow-x: hidden; */
 }
@@ -39,4 +39,10 @@ svg {
 h1 {
   font-size: 3.2em;
   line-height: 1.1;
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  :root {
+    font-size: clamp(0.75rem, 0.4643rem + 1.4286dvh, 1rem);
+  }
 }

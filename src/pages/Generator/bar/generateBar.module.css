@@ -24,3 +24,16 @@
   padding: 0;
   text-align: center;
 }
+
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .textField:global(.MuiOutlinedInput-root) {
+    height: 40px;
+    padding-inline-end: 0.375rem;
+  }
+
+  .textField :global(.MuiIconButton-root) {
+    min-inline-size: 36px;
+    min-block-size: 36px;
+    padding: 0.375rem;
+  }
+}

@@ -16,7 +16,7 @@ export const NotificationComponent = ({ setNotification, message, isError, ...re
 
   return (
     <Snackbar
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       onClose={handleClose}
       action={action}
       {...rest}

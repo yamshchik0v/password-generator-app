@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import styles from './Sidebar.module.css'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { toggleTheme } from '../../features/themeSlice'
@@ -18,19 +19,43 @@ const tooltipSlotProps: TooltipProps['slotProps'] = {
   popper: { popperOptions: { strategy: 'fixed' } },
 }
 
-const Sidebar = () => {
+const guideSeenStorageKey = 'passwordRecommendationsSeen'
+
+function readGuideSeen() {
+  try {
+    return localStorage.getItem(guideSeenStorageKey) === 'true'
+  } catch {
+    return false
+  }
+}
+
+const Sidebar = ({ children }: { children: ReactNode }) => {
   const dispatch = useAppDispatch()
   const [activeDialog, setActiveDialog] = useState<'help' | 'recommendations' | null>(null)
+  const [guideSeen, setGuideSeen] = useState(readGuideSeen)
   const handlerThemeSwitch = () => {
     dispatch(toggleTheme())
   }
   const isDark = useAppSelector((state: RootState) => state.theme.mode === 'dark')
+
+  function openGuide() {
+    setActiveDialog('recommendations')
+    if (guideSeen) return
+
+    setGuideSeen(true)
+    try {
+      localStorage.setItem(guideSeenStorageKey, 'true')
+    } catch {
+      // The guide stays marked as seen for the current page.
+    }
+  }
+
   return (
     <aside className={styles.aside} aria-label='Справка и настройки приложения'>
-      <Paper className={`${styles.action} ${styles.themeAction}`}>
+      <Paper className={styles.action}>
         <Tooltip
           title={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
-          placement='top-end'
+          placement='top-start'
           slotProps={tooltipSlotProps}
           describeChild
           arrow
@@ -40,30 +65,33 @@ const Sidebar = () => {
           </IconButton>
         </Tooltip>
       </Paper>
-      <Paper className={styles.action}>
-        <Tooltip title='Рекомендации по паролям' placement='top-end' slotProps={tooltipSlotProps} arrow>
-          <IconButton
-            aria-label='Рекомендации по паролям'
-            aria-haspopup='dialog'
-            onClick={() => setActiveDialog('recommendations')}
-            color='inherit'
-          >
-            <MenuBookOutlined />
-          </IconButton>
-        </Tooltip>
-      </Paper>
-      <Paper className={styles.action}>
-        <Tooltip title='Справка по приложению' placement='top-end' slotProps={tooltipSlotProps} arrow>
-          <IconButton
-            aria-label='Справка по приложению'
-            aria-haspopup='dialog'
-            onClick={() => setActiveDialog('help')}
-            color='inherit'
-          >
-            <HelpOutline />
-          </IconButton>
-        </Tooltip>
-      </Paper>
+      {children}
+      <div className={styles.infoActions}>
+        <Paper className={guideSeen ? styles.action : `${styles.action} ${styles.guideUnseen}`}>
+          <Tooltip title='Рекомендации по паролям' placement='top-end' slotProps={tooltipSlotProps} arrow>
+            <IconButton
+              aria-label='Рекомендации по паролям'
+              aria-haspopup='dialog'
+              onClick={openGuide}
+              color='inherit'
+            >
+              <MenuBookOutlined />
+            </IconButton>
+          </Tooltip>
+        </Paper>
+        <Paper className={styles.action}>
+          <Tooltip title='Справка по приложению' placement='top-end' slotProps={tooltipSlotProps} arrow>
+            <IconButton
+              aria-label='Справка по приложению'
+              aria-haspopup='dialog'
+              onClick={() => setActiveDialog('help')}
+              color='inherit'
+            >
+              <HelpOutline />
+            </IconButton>
+          </Tooltip>
+        </Paper>
+      </div>
       <PasswordRecommendationsDialog open={activeDialog === 'recommendations'} onClose={() => setActiveDialog(null)} />
       <HelpDialog open={activeDialog === 'help'} onClose={() => setActiveDialog(null)} />
     </aside>

@@ -23,8 +23,7 @@ const characterOptions = [
   { key: 'specialCharacters', label: 'Спец. символы', tooltip: passwordCharacters.specialCharacters },
 ] as const
 
-const recommendedConfiguration = {
-  passwordLength: sliderLength.recommended,
+const allCharacterTypes = {
   lowerLetters: true,
   upperLetters: true,
   digits: true,
@@ -40,8 +39,7 @@ const ConfigurationSection = ({ onLengthChange, onGenerate }: {
   const [localValue, setLocalValue] = useState<string | number>(configuration.passwordLength)
   const isConfigurationDisabled: boolean = useAppSelector(selectIsAllSymbolsDisabled)
   const isAnySymbolDisabled: boolean = useAppSelector(selectIsAnySymbolDisabled)
-  const isRecommendationMet =
-    !isAnySymbolDisabled && configuration.passwordLength >= recommendedConfiguration.passwordLength
+  const isRecommendationMet = !isAnySymbolDisabled && configuration.passwordLength >= sliderLength.recommended
   
   function applyLength(value: number) {
     setLocalValue(value)
@@ -83,20 +81,14 @@ const ConfigurationSection = ({ onLengthChange, onGenerate }: {
     if (!event.repeat) event.currentTarget.click()
   }
 
-  function handleEnableButton() {
-    dispatch(
-      updateConfiguration({
-        ...recommendedConfiguration,
-        passwordLength: configuration.passwordLength,
-      })
-    )
+  function enableAllSymbols(passwordLength: number) {
+    setLocalValue(passwordLength)
+    dispatch(updateConfiguration({ ...allCharacterTypes, passwordLength }))
     onGenerate()
   }
 
   function handleGenerateRecommended() {
-    setLocalValue(recommendedConfiguration.passwordLength)
-    dispatch(updateConfiguration(recommendedConfiguration))
-    onGenerate()
+    enableAllSymbols(Math.max(configuration.passwordLength, sliderLength.recommended))
   }
 
   return (
@@ -144,7 +136,12 @@ const ConfigurationSection = ({ onLengthChange, onGenerate }: {
         </Box>
       </FormGroup>
       <Box className={styles.fastInteraction}>
-        <Button variant='contained' disabled={!isAnySymbolDisabled} startIcon={<ToggleOn />} onClick={handleEnableButton}>
+        <Button
+          variant='contained'
+          disabled={!isAnySymbolDisabled}
+          startIcon={<ToggleOn />}
+          onClick={() => enableAllSymbols(configuration.passwordLength)}
+        >
           Включить все
         </Button>
         <Button variant='contained' color='secondary' disabled={isRecommendationMet} onClick={handleGenerateRecommended}>

@@ -1,24 +1,93 @@
 .page {
+  --page-inset: clamp(1rem, 4vw, 3rem);
   --footer-inset: max(0.5rem, env(safe-area-inset-bottom));
+  --control-size: 2.75rem;
+  --control-inset: clamp(0.75rem, 3vw, 2rem);
 
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-block-start: var(--page-inset);
+  overflow-x: clip;
+  animation: page-appear 500ms ease-out both;
+}
+
+@keyframes page-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mainRegion {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: center;
-  padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) var(--footer-inset);
+  flex: 1 0 auto;
+  place-items: center;
+  padding-inline: var(--page-inset);
+}
+
+.bottomDock {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  display: grid;
+  gap: 0.625rem;
+  margin-block-start: 0.75rem;
+  pointer-events: none;
+}
+
+.notificationSlot {
+  grid-area: notice;
+  display: grid;
+  align-items: center;
+  min-inline-size: 0;
+  padding-block-end: 0.25rem;
+}
+
+.notificationSlot:empty {
+  display: none;
+}
+
+.notification:global(.MuiSnackbar-root) {
+  position: static;
+  transform: none;
+  min-inline-size: 0;
+}
+
+.notification :global(.MuiSnackbarContent-root) {
+  flex: initial;
+  min-inline-size: 0;
+  max-inline-size: min(100%, 32rem);
+  padding: 0.375rem 0.75rem;
+}
+
+.notification :global(.MuiSnackbarContent-message) {
+  padding: 0.125rem 0;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .footer {
-  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  padding: 0.125rem var(--control-inset) var(--footer-inset);
+}
+
+.footer > footer {
+  pointer-events: auto;
 }
 
 .columns {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  align-self: center;
   gap: clamp(1rem, 3vw, 2rem);
   width: min(100%, 68rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
 }
 
 .generator {
@@ -42,24 +111,29 @@
 .assessment {
   display: flex;
   flex-direction: column;
+  justify-content: center;
 }
 
 @media (min-width: 801px) and (min-height: 560px) {
   .page {
+    display: grid;
     height: 100dvh;
-    grid-template-rows: minmax(max-content, 1fr) auto minmax(0, 1fr);
-    padding-block: 0;
+    grid-template-rows: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
+    padding-block-start: 0;
     overflow: hidden;
   }
 
-  .columns {
+  .mainRegion {
     grid-row: 2;
+    min-block-size: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
-  .footer {
+  .bottomDock {
     grid-row: 3;
     align-self: end;
-    margin: 0 0 var(--footer-inset);
+    margin-block-start: 0;
   }
 }
 
@@ -72,8 +146,22 @@
 
 @media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .page {
-    grid-template-rows: 1fr auto auto;
-    padding: 0;
+    --page-inset: 0px;
+    --footer-inset: max(0.25rem, env(safe-area-inset-bottom));
+    --control-size: max(36px, 2.5rem);
+
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding-block-start: env(safe-area-inset-top);
+  }
+
+  .mainRegion {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    align-items: safe center;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
   .columns {
@@ -81,19 +169,56 @@
     gap: 0;
     width: 100%;
     max-width: none;
-    margin-block: 1rem;
+    margin-block: 0.125rem;
   }
 
   .columns > :global(.MuiPaper-root) {
     border-radius: 0;
+    padding: 0.5rem 0.75rem;
   }
 
-  .footer {
-    margin-top: 0.75rem;
-    padding-bottom: var(--footer-inset);
+  .columns > .generator {
+    padding-block: 0.75rem;
   }
 
-  .footer > footer {
-    margin-top: 0;
+  .assessment {
+    --assessment-gap: clamp(4px, 2dvh - 7.5px, 9px);
+    font-size: clamp(11.5px, 2.5dvh - 2.5px, 16px);
+  }
+
+  .bottomDock {
+    position: static;
+    flex-shrink: 0;
+    gap: 0.25rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .notificationSlot,
+  .notificationSlot:empty {
+    display: grid;
+    min-block-size: 3.25rem;
+  }
+
+  .notification :global(.MuiSnackbarContent-root) {
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
+}
+
+@media (min-width: 520px) and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .assessment {
+    --assessment-gap: clamp(4px, 2.5dvh - 4px, 8px);
+    font-size: clamp(11.5px, 3.5dvh, 16px);
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .notificationSlot,
+  .notificationSlot:empty {
+    min-block-size: var(--control-size);
+    padding-block-end: 0;
   }
 }
