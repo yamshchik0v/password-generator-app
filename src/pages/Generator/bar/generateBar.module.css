@@ -1,0 +1,39 @@
+.container {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  justify-content: start;
+}
+
+.generateButton {
+
+  font-size: 1.2rem;
+  display: block;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.textField {
+  width: 100%;
+  border-radius: 2rem;
+  flex: 1 1 auto;
+}
+
+.textField > input {
+  padding: 0;
+  text-align: center;
+}
+
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .textField:global(.MuiOutlinedInput-root) {
+    height: 40px;
+    padding-inline-end: 0.375rem;
+  }
+
+  .textField :global(.MuiIconButton-root) {
+    min-inline-size: 36px;
+    min-block-size: 36px;
+    padding: 0.375rem;
+  }
+}

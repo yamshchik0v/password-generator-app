@@ -1,0 +1,73 @@
+.mail {
+  --service-color: #c5221f;
+  --service-bg: #fff;
+}
+
+.telegram {
+  --service-color: #fff;
+  --service-bg: #168ac0;
+}
+
+.github {
+  --service-color: #fff;
+  --service-bg: #111;
+}
+
+.link:global(.MuiIconButton-root) {
+  color: var(--link-color);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background-color: var(--link-bg);
+  transition:
+    color 150ms ease-in-out,
+    background-color 150ms ease-in-out,
+    border-color 150ms ease-in-out,
+    opacity 150ms ease-in-out,
+    transform 150ms ease-in-out,
+    box-shadow 150ms ease-in-out;
+}
+
+.link.compact:global(.MuiIconButton-root) {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background-color: transparent;
+  opacity: var(--service-link-opacity, 0.3);
+}
+
+.compact .icon:global(.MuiSvgIcon-root) {
+  font-size: 0.9rem;
+}
+
+.compact.mail .icon:global(.MuiSvgIcon-root) {
+  font-size: 0.8rem;
+}
+
+.link:global(.MuiIconButton-root):is(:hover, :active),
+.link.compact:global(.MuiIconButton-root):is(:hover, :active),
+.link:global(.MuiIconButton-root.Mui-focusVisible),
+.link.compact:global(.MuiIconButton-root.Mui-focusVisible) {
+  color: var(--service-color);
+  background-color: var(--service-bg);
+  opacity: 1;
+}
+
+.link:global(.Mui-focusVisible) {
+  outline: 2px solid var(--link-focus-color);
+  outline-offset: 2px;
+}
+
+.link:active {
+  transform: scale(0.94);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 18%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link:global(.MuiIconButton-root) {
+    transition: none;
+  }
+
+  .link:active {
+    transform: none;
+  }
+}

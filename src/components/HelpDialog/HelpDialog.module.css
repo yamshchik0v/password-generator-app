@@ -1,0 +1,40 @@
+.paper:global(.MuiDialog-paper) {
+  margin: 16px;
+  width: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+
+@media (min-width: 600px) {
+  .paper:global(.MuiDialog-paper) {
+    margin: 32px;
+    width: calc(100% - 64px);
+    max-height: calc(100dvh - 64px);
+  }
+}
+
+.bar {
+  background-color: var(--help-bar-bg);
+}
+
+.content:global(.MuiDialogContent-root) {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y pinch-zoom;
+  text-align: left;
+}
+
+.characterList,
+.characterSymbols:global(.MuiTypography-root) {
+  margin: 0;
+}
+
+.characterSymbols {
+  overflow-wrap: anywhere;
+}
+
+.content .copyright {
+  --copyright-opacity: 1;
+  margin-top: 2rem;
+}

@@ -1,0 +1,211 @@
+.aside {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'notice notice notice' 'theme . info';
+  align-items: center;
+  padding-inline: max(var(--control-inset), env(safe-area-inset-left)) max(var(--control-inset), env(safe-area-inset-right));
+  pointer-events: none;
+}
+
+.aside > .action {
+  grid-area: theme;
+}
+
+.infoActions {
+  grid-area: info;
+  display: flex;
+  gap: 0.5rem;
+  animation: controls-enter-right 500ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+@media (min-width: 520px) and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .aside {
+    grid-template-areas: 'theme notice info';
+    column-gap: 0.375rem;
+  }
+}
+
+.aside > .action,
+.shortcuts {
+  animation: controls-enter-left 500ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+@keyframes controls-enter-left {
+  from { transform: translateX(calc(-100% - var(--page-inset) - var(--control-inset) - env(safe-area-inset-left))); }
+  to { transform: translateX(0); }
+}
+
+@keyframes controls-enter-right {
+  from { transform: translateX(calc(100% + var(--control-inset) + env(safe-area-inset-right))); }
+  to { transform: translateX(0); }
+}
+
+.action:global(.MuiPaper-root) {
+  display: grid;
+  height: var(--control-size);
+  width: var(--control-size);
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.action > button {
+  padding: 0;
+}
+
+.guideUnseen {
+  position: relative;
+}
+
+.guideUnseen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: #2f9c88;
+  pointer-events: none;
+  animation: guide-highlight 2s ease-in-out infinite;
+}
+
+@keyframes guide-highlight {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.88);
+    box-shadow: 0 0 0 0 rgb(47 156 136 / 0%);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0.25rem rgb(47 156 136 / 25%);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0.5rem rgb(47 156 136 / 0%);
+  }
+}
+
+.shortcuts {
+  --shortcut-content-limit: 16rem;
+  --shortcut-toggle-size: 2.75rem;
+  --shortcut-duration: 420ms;
+  --shortcut-rounding-duration: 140ms;
+  --shortcut-motion: var(--shortcut-duration) cubic-bezier(0.2, 0.75, 0.25, 1);
+
+  align-self: start;
+  justify-self: start;
+  margin-block-end: 0.75rem;
+  margin-inline-start: var(--page-inset);
+  display: flex;
+  overflow: hidden;
+}
+
+.shortcuts:global(.MuiPaper-root) {
+  transition: border-radius var(--shortcut-rounding-duration) ease;
+}
+
+.shortcuts[data-expanded='false']:global(.MuiPaper-root) {
+  border-radius: 50%;
+  transition-delay: var(--shortcut-duration);
+}
+
+.shortcutViewport {
+  position: relative;
+  max-inline-size: 0;
+  max-block-size: var(--shortcut-toggle-size);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-0.375rem);
+  transition: max-inline-size var(--shortcut-motion), opacity 240ms ease, transform var(--shortcut-motion);
+}
+
+.shortcuts[data-expanded='true'] .shortcutViewport {
+  max-inline-size: var(--shortcut-content-limit);
+  max-block-size: none;
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: var(--shortcut-rounding-duration);
+}
+
+.shortcutViewport::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.375rem;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  pointer-events: none;
+}
+
+.shortcutContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  inline-size: max-content;
+  max-inline-size: var(--shortcut-content-limit);
+  gap: 0.25rem 0.625rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  text-align: start;
+}
+
+.shortcutAction {
+  text-align: center;
+}
+
+.shortcutToggle:global(.MuiIconButton-root) {
+  align-self: center;
+  flex-shrink: 0;
+  inline-size: var(--shortcut-toggle-size);
+  block-size: var(--shortcut-toggle-size);
+  border-radius: 0.25rem;
+  padding: 0;
+  transition: border-radius var(--shortcut-rounding-duration) ease;
+}
+
+.shortcuts[data-expanded='false'] .shortcutToggle {
+  border-radius: 50%;
+  transition-delay: var(--shortcut-duration);
+}
+
+.shortcutToggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.shortcutToggle > svg {
+  transition: transform var(--shortcut-motion);
+}
+
+.shortcuts[data-expanded='true'] .shortcutToggle > svg {
+  transform: rotate(180deg);
+}
+
+@media (min-width: 801px) and (min-height: 560px) {
+  .shortcuts {
+    margin-block-start: clamp(0.75rem, 3vw, 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guideUnseen::before,
+  .aside > .action,
+  .infoActions,
+  .shortcuts {
+    animation: none;
+  }
+
+  .shortcuts[data-expanded],
+  .shortcuts[data-expanded] .shortcutViewport,
+  .shortcuts[data-expanded] .shortcutToggle,
+  .shortcutToggle > svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .shortcuts {
+    display: none;
+  }
+}

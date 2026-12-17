@@ -1,0 +1,5 @@
+.container {
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  text-align: left;
+}
